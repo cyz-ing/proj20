@@ -1,0 +1,15 @@
+# 来源：https://hansimov.gitbook.io/csapp/part1/ch02-representing-and-manipulating-information/2.2-zheng-shu-biao-shi
+抓取时间：2026-10-17 11:26:55
+
+For the complete documentation index, see llms.txt. This page is also available as Markdown.
+复制
+在本页
+第一部分：程序结构和执行
+第 2 章：信息的表示和处理
+
+## 2.2 整数表示
+
+上一页2.1 信息存储
+下一页2.3 整数运算
+
+最后更新于 5年前

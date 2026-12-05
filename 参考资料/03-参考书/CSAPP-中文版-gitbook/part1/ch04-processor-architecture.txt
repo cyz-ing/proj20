@@ -1,0 +1,14 @@
+# 来源：https://hansimov.gitbook.io/csapp/part1/ch04-processor-architecture
+抓取时间：2026-10-17 11:27:37
+
+For the complete documentation index, see llms.txt. This page is also available as Markdown.
+复制
+在本页
+第一部分：程序结构和执行
+
+## 第 4 章：处理器体系结构
+
+上一页3.4 访问信息
+下一页第 5 章：优化程序性能
+
+最后更新于 5年前

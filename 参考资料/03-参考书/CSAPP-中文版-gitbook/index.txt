@@ -1,0 +1,22 @@
+# 来源：https://hansimov.gitbook.io/csapp
+抓取时间：2026-10-17 11:25:30
+
+For the complete documentation index, see llms.txt. This page is also available as Markdown.
+复制
+在本页
+
+## 本电子书信息
+ 个人整理的《深入理解计算机系统》中文电子版（原书第 3 版）与实验材料：https://hansimov.gitbook.io/csapp/
+制作者：Hansimov
+OCR 支持：WPS PDF
+感谢：九卿
+GitHub：https://github.com/Hansimov/csapp
+已施工部分：序、前言、第 1、7、8、9、10、11、12 章，全部实验简介，实验 1、2 文档
+待施工部分：第 2、3、4、5、6 章，实验 3、4、5、6、7、8、9 文档
+第 1 章：计算机系统漫游第 7 章：链接第 8 章：异常控制流第 9 章：虚拟内存第 10 章：系统级 I/O第 11 章：网络编程第 12 章：并发编程实验总览
+
+深入理解计算机系统 - Computer Systems: A Programmer's Perspective
+
+下一页出版者的话
+
+最后更新于 5年前

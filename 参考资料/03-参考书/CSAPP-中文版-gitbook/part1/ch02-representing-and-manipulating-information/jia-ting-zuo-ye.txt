@@ -1,0 +1,15 @@
+# 来源：https://hansimov.gitbook.io/csapp/part1/ch02-representing-and-manipulating-information/jia-ting-zuo-ye
+抓取时间：2026-10-17 11:26:56
+
+For the complete documentation index, see llms.txt. This page is also available as Markdown.
+复制
+在本页
+第一部分：程序结构和执行
+第 2 章：信息的表示和处理
+
+## 家庭作业
+
+上一页2.5 小结
+下一页第 3 章：程序的机器级表示
+
+最后更新于 5年前

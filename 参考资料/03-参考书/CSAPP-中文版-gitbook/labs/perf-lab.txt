@@ -1,0 +1,35 @@
+# 来源：https://hansimov.gitbook.io/csapp/labs/perf-lab
+抓取时间：2026-10-17 11:34:07
+
+For the complete documentation index, see llms.txt. This page is also available as Markdown.
+复制
+在本页
+实验
+
+## 实验 6：Performance Lab
+
+## 实验附件
+
+README
+
+http://csapp.cs.cmu.edu/3e/README-perflab
+
+Writeup
+
+http://csapp.cs.cmu.edu/3e/perflab.pdf
+
+版本历史
+
+http://csapp.cs.cmu.edu/3e/perflab-release.html
+
+自学材料
+
+http://csapp.cs.cmu.edu/3e/perflab-handout.tar
+
+## 实验简介
+学生优化应用核心函数的性能，比如卷积或矩阵转置。该实验清晰地演示了高速缓存（cache memories）的属性，并让学生积累了优化底层程序的经验。
+
+上一页实验 5：Cache Lab
+下一页实验 7：Shell Lab
+
+最后更新于 6年前
