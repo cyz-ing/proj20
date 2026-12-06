@@ -7,7 +7,7 @@ use crate::PageManager;
 use alloc::vec::Vec;
 use core::{fmt, ops::Range, ptr::NonNull};
 use mapper::Mapper;
-use page_table::{PageTable, PageTableFormatter, Pos, VAddr, VmFlags, VmMeta, PPN, VPN};
+use page_table::{PageTable, PageTableFormatter, Pos, Pte, VAddr, VmFlags, VmMeta, PPN, VPN};
 use visitor::Visitor;
 
 /// 地址空间。
@@ -83,6 +83,103 @@ impl<Meta: VmMeta, M: PageManager<Meta>> AddressSpace<Meta, M> {
         self.map_extern(range, self.page_manager.v_to_p(page), flags)
     }
 
+    /// 尝试映射一个独立分配的零页，失败时释放本次分配的物理页。
+    pub fn try_map_page(&mut self, vpn: VPN<Meta>, mut flags: VmFlags<Meta>) -> bool {
+        if self.areas.try_reserve(1).is_err() {
+            return false;
+        }
+        let Some(page) = self.page_manager.try_allocate(1, &mut flags) else {
+            return false;
+        };
+        let ppn = self.page_manager.v_to_p(page);
+        let mut root = self.root();
+        let mut mapper = Mapper::new(self, ppn..ppn + 1, flags);
+        root.walk_mut(Pos::new(vpn, 0), &mut mapper);
+        if mapper.ans() {
+            self.areas.push(vpn..vpn + 1);
+            true
+        } else {
+            self.page_manager.deallocate(flags.build_pte(ppn), 1);
+            self.prune_empty_tables(vpn);
+            false
+        }
+    }
+
+    /// 撤销映射并释放带有指定标志的独立物理页。
+    ///
+    /// 调用方应先验证整个范围均为可撤销的普通页。标志仅可用于以单页为单位独立分配的映射。
+    pub fn unmap_and_reclaim(&mut self, range: Range<VPN<Meta>>, reclaim: VmFlags<Meta>) -> bool {
+        if range.is_empty() {
+            return true;
+        }
+        let splits = self.areas.iter()
+            .filter(|area| area.start < range.start && range.end < area.end)
+            .count();
+        if splits != 0 && self.areas.try_reserve(splits).is_err() {
+            return false;
+        }
+        for index in (0..self.areas.len()).rev() {
+            let area = &mut self.areas[index];
+            if area.end <= range.start || area.start >= range.end {
+                continue;
+            }
+            if area.start < range.start {
+                let end = area.end;
+                area.end = range.start;
+                if range.end < end {
+                    self.areas.push(range.end..end);
+                }
+            } else if range.end < area.end {
+                area.start = range.end;
+            } else {
+                self.areas.swap_remove(index);
+            }
+        }
+        let mut vpn = range.start;
+        while vpn < range.end {
+            if let Some(ptr) = self.find_pte_mut(vpn) {
+                // SAFETY: ptr 指向当前地址空间的页表项，进程在内核态暂停。
+                let pte = unsafe { ptr.replace(Pte::ZERO) };
+                if pte.is_valid() && pte.flags().contains(reclaim) {
+                    self.page_manager.deallocate(pte, 1);
+                }
+                self.prune_empty_tables(vpn);
+            }
+            vpn += 1;
+        }
+        #[cfg(target_arch = "riscv64")]
+        unsafe {
+            core::arch::asm!("sfence.vma");
+        }
+        true
+    }
+
+    fn prune_empty_tables(&mut self, vpn: VPN<Meta>) {
+        let root = self.page_manager.root_ptr();
+        self.prune_at(root, Meta::MAX_LEVEL, vpn);
+    }
+
+    fn prune_at(&mut self, table: NonNull<Pte<Meta>>, level: usize, vpn: VPN<Meta>) {
+        if level == 0 {
+            return;
+        }
+        // SAFETY: table 指向第 level 级页表，index_in 的结果位于该表范围内。
+        let entry = unsafe { table.as_ptr().add(vpn.index_in(level)) };
+        let pte = unsafe { *entry };
+        if !pte.is_valid() || pte.is_leaf() || !self.page_manager.check_owned(pte) {
+            return;
+        }
+        let child = self.page_manager.p_to_v(pte.ppn());
+        self.prune_at(child, level - 1, vpn);
+        let count = 1 << Meta::LEVEL_BITS[level - 1];
+        // SAFETY: child 指向有效的下一级页表，具有 count 项。
+        let entries = unsafe { core::slice::from_raw_parts(child.as_ptr(), count) };
+        if entries.iter().all(|entry| !entry.is_valid()) {
+            unsafe { *entry = Pte::ZERO };
+            self.page_manager.deallocate(pte, 1);
+        }
+    }
+
     /// 取消指定 VPN 范围的映射
     pub fn unmap(&mut self, range: Range<VPN<Meta>>) {
         // 教学提醒：这里主要做“撤销页表映射”，并未回收物理页到分配器。
@@ -147,9 +244,7 @@ impl<Meta: VmMeta, M: PageManager<Meta>> AddressSpace<Meta, M> {
 
             // 如果是叶子节点（大页），也返回
             // 检查 R 或 X 位来判断是否是叶子节点
-            let flags_raw = pte.flags().val();
-            let is_leaf = (flags_raw & 0b1010) != 0; // R=bit1, X=bit3
-            if is_leaf {
+            if pte.is_leaf() {
                 return Some(pte_ptr);
             }
 

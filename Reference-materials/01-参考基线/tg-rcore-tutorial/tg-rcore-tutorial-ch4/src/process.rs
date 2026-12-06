@@ -22,11 +22,11 @@
 use crate::{build_flags, parse_flags, Sv39, Sv39Manager};
 use alloc::alloc::alloc_zeroed;
 use alloc::collections::BTreeMap;
-use core::alloc::Layout;
+use core::{alloc::Layout, ops::Range};
 use tg_console::log;
 use tg_kernel_context::{foreign::ForeignContext, LocalContext};
 use tg_kernel_vm::{
-    page_table::{MmuMeta, VAddr, PPN, VPN},
+    page_table::{MmuMeta, VAddr, VmFlags, VmMeta, PPN, VPN},
     AddressSpace,
 };
 use tg_syscall::SyscallId;
@@ -55,6 +55,9 @@ pub struct Process {
 }
 
 impl Process {
+    // Sv39 的第二个软件保留位标记可独立归还的匿名数据页。
+    const ANONYMOUS: VmFlags<Sv39> = unsafe { VmFlags::from_raw(1 << 9) };
+
     /// 从 ELF 文件创建新进程。
     ///
     /// 步骤：
@@ -168,6 +171,71 @@ impl Process {
         self.syscall_counts.get(&id).copied().unwrap_or(0)
     }
 
+    fn page_range(addr: usize, len: usize) -> Option<Range<VPN<Sv39>>> {
+        let start = VAddr::<Sv39>::new(addr);
+        if start.val() != addr || start.offset() != 0 {
+            return None;
+        }
+        if len == 0 {
+            return Some(start.floor()..start.floor());
+        }
+        let last = addr.checked_add(len - 1)?;
+        let end = VAddr::<Sv39>::new(last);
+        if end.val() != last || (addr as isize).is_negative() != (last as isize).is_negative() {
+            return None;
+        }
+        // 最高根页表项与内核共享，用户映射不可修改其子树。
+        if end.floor().index_in(Sv39::MAX_LEVEL) == VPN::<Sv39>::MAX.index_in(Sv39::MAX_LEVEL) {
+            return None;
+        }
+        Some(start.floor()..end.floor() + 1)
+    }
+
+    /// 为一段用户虚拟地址分配可独立回收的匿名页。
+    pub fn map_anonymous(&mut self, addr: usize, len: usize, prot: i32) -> Option<()> {
+        let range = Self::page_range(addr, len)?;
+        if !(1..=7).contains(&prot) {
+            return None;
+        }
+        if range.is_empty() {
+            return Some(());
+        }
+        if self.overlaps_mapping(&range) {
+            return None;
+        }
+        // prot 的 R/W/X 位对应 PTE 的第 1–3 位。
+        let flags = build_flags("UV") | Self::ANONYMOUS
+            | unsafe { VmFlags::from_raw((prot as usize) << 1) };
+        let mut vpn = range.start;
+        while vpn < range.end {
+            if !self.address_space.try_map_page(vpn, flags) {
+                self.address_space.unmap_and_reclaim(range.start..vpn, Self::ANONYMOUS);
+                return None;
+            }
+            vpn += 1;
+        }
+        Some(())
+    }
+
+    fn overlaps_mapping(&self, range: &Range<VPN<Sv39>>) -> bool {
+        self.address_space.areas.iter()
+            .any(|area| area.start < range.end && range.start < area.end)
+    }
+
+    /// 撤销已映射的用户区间，并将其中独立分配的匿名物理页归还分配器。
+    pub fn unmap(&mut self, addr: usize, len: usize) -> Option<()> {
+        let range = Self::page_range(addr, len)?;
+        if range.is_empty() {
+            return Some(());
+        }
+        for page in range.start.val()..range.end.val() {
+            self.address_space.translate::<u8>(VPN::new(page).base(), build_flags("UV"))?;
+        }
+        self.address_space
+            .unmap_and_reclaim(range, Self::ANONYMOUS)
+            .then_some(())
+    }
+
     /// 修改程序 break 位置（实现 sbrk 系统调用）。
     ///
     /// - `size > 0`：扩展堆，必要时映射新的物理页面
@@ -189,13 +257,19 @@ impl Process {
         if size > 0 {
             // 扩展堆：映射新页面
             if new_brk_ceil.val() > old_brk_ceil.val() {
+                let range = old_brk_ceil..new_brk_ceil;
+                if self.overlaps_mapping(&range) {
+                    return None;
+                }
                 self.address_space
-                    .map(old_brk_ceil..new_brk_ceil, &[], 0, build_flags("U_WRV"));
+                    .map(range, &[], 0, build_flags("U_WRV"));
             }
         } else if size < 0 {
             // 收缩堆：取消映射多余页面
             if old_brk_ceil.val() > new_brk_ceil.val() {
-                self.address_space.unmap(new_brk_ceil..old_brk_ceil);
+                if !self.address_space.unmap_and_reclaim(new_brk_ceil..old_brk_ceil, Self::ANONYMOUS) {
+                    return None;
+                }
             }
         }
 
