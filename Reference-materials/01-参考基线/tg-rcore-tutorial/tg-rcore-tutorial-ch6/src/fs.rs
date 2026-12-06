@@ -82,14 +82,14 @@ impl FSManager for FileSystem {
         Some(self.root.readdir())
     }
 
-    /// 创建硬链接（TODO 练习题）
-    fn link(&self, _src: &str, _dst: &str) -> isize {
-        unimplemented!()
+    /// 在根目录创建硬链接。
+    fn link(&self, src: &str, dst: &str) -> isize {
+        self.root.link(src, dst).map_or(-1, |()| 0)
     }
 
-    /// 删除硬链接（TODO 练习题）
-    fn unlink(&self, _path: &str) -> isize {
-        unimplemented!()
+    /// 从根目录解除硬链接。
+    fn unlink(&self, path: &str) -> isize {
+        self.root.unlink(path).map_or(-1, |()| 0)
     }
 }
 

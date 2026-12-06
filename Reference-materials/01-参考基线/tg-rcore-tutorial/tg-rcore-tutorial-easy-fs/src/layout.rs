@@ -397,6 +397,9 @@ pub struct DirEntry {
 pub const DIRENT_SZ: usize = 32;
 
 impl DirEntry {
+    /// Maximum file name length in bytes.
+    pub const NAME_MAX: usize = NAME_LENGTH_LIMIT;
+
     /// Create an empty directory entry
     pub fn empty() -> Self {
         Self {
