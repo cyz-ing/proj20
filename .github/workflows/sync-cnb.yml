@@ -28,5 +28,5 @@ jobs:
           PLUGIN_TARGET_URL: ${{ vars.CNB_REPO_URL }}
           PLUGIN_AUTH_TYPE: https
           PLUGIN_USERNAME: cnb
-          PLUGIN_PASSWORD: ${{ secrets.CNB_TOKEN }}
+          PLUGIN_PASSWORD: ${{ secrets.CNB_TOKEN || secrets.CNB }}
           PLUGIN_BRANCH: main
