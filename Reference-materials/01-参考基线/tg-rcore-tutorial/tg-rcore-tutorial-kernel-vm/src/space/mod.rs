@@ -27,6 +27,20 @@ impl<Meta: VmMeta, M: PageManager<Meta>> AddressSpace<Meta, M> {
         }
     }
 
+    /// 尝试创建空地址空间，分配根页表失败时返回 `None`。
+    pub fn try_new() -> Option<Self> {
+        Some(Self {
+            areas: Vec::new(),
+            page_manager: M::try_new_root()?,
+        })
+    }
+
+    /// 归还已撤销自有映射的地址空间根页表。
+    pub fn release_root(mut self) {
+        assert!(self.areas.is_empty());
+        self.page_manager.drop_root();
+    }
+
     /// 地址空间根页表的物理页号。
     #[inline]
     pub fn root_ppn(&self) -> PPN<Meta> {
@@ -251,6 +265,13 @@ impl<Meta: VmMeta, M: PageManager<Meta>> AddressSpace<Meta, M> {
             current = self.page_manager.p_to_v(pte.ppn());
         }
         None
+    }
+
+    /// 返回有效叶子页表项的权限标志。
+    pub fn page_flags(&self, vpn: VPN<Meta>) -> Option<VmFlags<Meta>> {
+        let mut visitor = Visitor::new(self);
+        self.root().walk(Pos::new(vpn, 0), &mut visitor);
+        visitor.ans().map(Pte::flags)
     }
 
     /// 检查 `flags` 的属性要求，然后将地址空间中的一个虚地址翻译成当前地址空间中的指针。

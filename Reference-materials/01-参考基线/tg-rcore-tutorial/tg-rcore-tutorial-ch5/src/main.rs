@@ -263,7 +263,9 @@ extern "C" fn rust_main() -> ! {
                             Id::EXIT => unsafe { (*processor).make_current_exited(ret) },
                             _ => {
                                 // 其他系统调用：将返回值写入 a0 寄存器，暂停当前进程
-                                let ctx = &mut task.context.context;
+                                // fork/spawn 可能调整进程表，分发后重新获取上下文。
+                                let current = unsafe { (*processor).current().unwrap() };
+                                let ctx = &mut current.context.context;
                                 *ctx.a_mut(0) = ret as _;
                                 unsafe { (*processor).make_current_suspend() };
                             }
@@ -367,7 +369,10 @@ mod impls {
     use crate::{
         build_flags, process::Process as ProcStruct, processor::ProcManager, Sv39, APPS, PROCESSOR,
     };
-    use alloc::alloc::alloc_zeroed;
+    use alloc::{
+        alloc::{alloc_zeroed, dealloc},
+        vec::Vec,
+    };
     use core::{alloc::Layout, ptr::NonNull};
     use tg_console::log;
     use tg_kernel_vm::{
@@ -391,7 +396,7 @@ mod impls {
 
     impl Sv39Manager {
         /// 自定义标志位：标记此页面由内核分配（用于区分恒等映射的外部页面）
-        const OWNED: VmFlags<Sv39> = unsafe { VmFlags::from_raw(1 << 8) };
+        pub(crate) const OWNED: VmFlags<Sv39> = unsafe { VmFlags::from_raw(1 << 8) };
 
         /// 分配对齐的物理页面（已清零）
         #[inline]
@@ -410,7 +415,11 @@ mod impls {
         /// 创建新的根页表
         #[inline]
         fn new_root() -> Self {
-            Self(NonNull::new(Self::page_alloc(1)).unwrap())
+            Self::try_new_root().unwrap()
+        }
+
+        fn try_new_root() -> Option<Self> {
+            NonNull::new(Self::page_alloc(1)).map(Self)
         }
 
         /// 获取根页表的物理页号
@@ -446,16 +455,27 @@ mod impls {
         /// 分配物理页面并标记为内核所有
         #[inline]
         fn allocate(&mut self, len: usize, flags: &mut VmFlags<Sv39>) -> NonNull<u8> {
-            *flags |= Self::OWNED;
-            NonNull::new(Self::page_alloc(len)).unwrap()
+            self.try_allocate(len, flags).unwrap()
         }
 
-        fn deallocate(&mut self, _pte: Pte<Sv39>, _len: usize) -> usize {
-            todo!()
+        fn try_allocate(&mut self, len: usize, flags: &mut VmFlags<Sv39>) -> Option<NonNull<u8>> {
+            *flags |= Self::OWNED;
+            NonNull::new(Self::page_alloc(len))
+        }
+
+        fn deallocate(&mut self, pte: Pte<Sv39>, len: usize) -> usize {
+            let page_size = 1 << Sv39::PAGE_BITS;
+            let layout = Layout::from_size_align(len * page_size, page_size).unwrap();
+            // SAFETY: 调用方仅传入由本管理器按相同大小独立分配的页。
+            unsafe { dealloc(self.p_to_v(pte.ppn()).as_ptr(), layout) };
+            len
         }
 
         fn drop_root(&mut self) {
-            todo!()
+            let page_size = 1 << Sv39::PAGE_BITS;
+            let layout = Layout::from_size_align(page_size, page_size).unwrap();
+            // SAFETY: 根页表已从调度中移除，且由 try_new_root 分配。
+            unsafe { dealloc(self.0.cast().as_ptr(), layout) };
         }
     }
 
@@ -566,7 +586,9 @@ mod impls {
             let processor: *mut PManager<ProcStruct, ProcManager> = PROCESSOR.get_mut() as *mut _;
             let current = unsafe { (*processor).current().unwrap() };
             let parent_pid = current.pid; // 保存父进程 PID
-            let mut child_proc = current.fork().unwrap();
+            let Some(mut child_proc) = current.fork() else {
+                return -1;
+            };
             let pid = child_proc.pid;
             let context = &mut child_proc.context.context;
             // 子进程的 a0 寄存器设为 0（fork 的返回值）
@@ -599,10 +621,7 @@ mod impls {
                         println!();
                         -1
                     },
-                    |data| {
-                        current.exec(data);
-                        0
-                    },
+                    |data| current.exec(data).map_or(-1, |()| 0),
                 )
         }
 
@@ -642,15 +661,44 @@ mod impls {
         ///
         /// 与 fork+exec 不同，spawn 直接从 ELF 创建新进程，
         /// 无需复制父进程地址空间。
-        ///
-        /// TODO: 实现 spawn 系统调用（练习题）
-        fn spawn(&self, _caller: Caller, _path: usize, _count: usize) -> isize {
-            let current = PROCESSOR.get_mut().current().unwrap();
-            tg_console::log::info!(
-                "spawn: parent pid = {}, not implemented",
-                current.pid.get_usize()
-            );
-            -1
+        fn spawn(&self, _caller: Caller, path: usize, count: usize) -> isize {
+            const READABLE: VmFlags<Sv39> = build_flags("URV");
+            // 程序名来自内置应用表，提前排除无法匹配的长度。
+            if !APPS.keys().any(|name| name.len() == count) {
+                return -1;
+            }
+            let Some(end) = path.checked_add(count) else {
+                return -1;
+            };
+            let processor = PROCESSOR.get_mut();
+            let parent = processor.current().unwrap();
+            let mut name = Vec::new();
+            if name.try_reserve_exact(count).is_err() {
+                return -1;
+            }
+            for address in path..end {
+                let va = VAddr::new(address);
+                if va.val() != address {
+                    return -1;
+                }
+                let Some(ptr) = parent.address_space.translate::<u8>(va, READABLE) else {
+                    return -1;
+                };
+                // SAFETY: 页表已验证这个字节是当前进程可读的用户内存。
+                name.push(unsafe { ptr.as_ptr().read() });
+            }
+            let program = core::str::from_utf8(&name)
+                .ok()
+                .and_then(|name| APPS.get(name))
+                .and_then(|input| ElfFile::new(input).ok())
+                .and_then(ProcStruct::from_elf);
+            let Some(child) = program else {
+                return -1;
+            };
+            let parent_pid = parent.pid;
+            let pid = child.pid;
+            processor.add(pid, child, parent_pid);
+            pid.get_usize() as isize
         }
 
         /// sbrk 系统调用：调整进程堆空间大小
@@ -677,16 +725,12 @@ mod impls {
         }
 
         /// set_priority 系统调用：设置当前进程优先级
-        ///
-        /// TODO: 实现 set_priority 系统调用（练习题：stride 调度算法）
         fn set_priority(&self, _caller: Caller, prio: isize) -> isize {
-            let current = PROCESSOR.get_mut().current().unwrap();
-            tg_console::log::info!(
-                "set_priority: pid = {}, prio = {}, not implemented",
-                current.pid.get_usize(),
-                prio
-            );
-            -1
+            if prio < 2 {
+                return -1;
+            }
+            PROCESSOR.get_mut().current().unwrap().priority = prio as usize;
+            prio
         }
     }
 
@@ -727,8 +771,6 @@ mod impls {
     /// 内存管理系统调用实现
     impl Memory for SyscallContext {
         /// mmap 系统调用：映射匿名内存
-        ///
-        /// TODO: 实现 mmap 系统调用（练习题）
         fn mmap(
             &self,
             _caller: Caller,
@@ -739,18 +781,22 @@ mod impls {
             _fd: i32,
             _offset: usize,
         ) -> isize {
-            tg_console::log::info!(
-                "mmap: addr = {addr:#x}, len = {len}, prot = {prot}, not implemented"
-            );
-            -1
+            PROCESSOR
+                .get_mut()
+                .current()
+                .unwrap()
+                .map_anonymous(addr, len, prot)
+                .map_or(-1, |()| 0)
         }
 
         /// munmap 系统调用：取消内存映射
-        ///
-        /// TODO: 实现 munmap 系统调用（练习题）
         fn munmap(&self, _caller: Caller, addr: usize, len: usize) -> isize {
-            tg_console::log::info!("munmap: addr = {addr:#x}, len = {len}, not implemented");
-            -1
+            PROCESSOR
+                .get_mut()
+                .current()
+                .unwrap()
+                .unmap(addr, len)
+                .map_or(-1, |()| 0)
         }
     }
 }
