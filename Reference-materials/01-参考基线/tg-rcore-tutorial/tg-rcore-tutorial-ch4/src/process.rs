@@ -21,6 +21,7 @@
 
 use crate::{build_flags, parse_flags, Sv39, Sv39Manager};
 use alloc::alloc::alloc_zeroed;
+use alloc::collections::BTreeMap;
 use core::alloc::Layout;
 use tg_console::log;
 use tg_kernel_context::{foreign::ForeignContext, LocalContext};
@@ -28,6 +29,7 @@ use tg_kernel_vm::{
     page_table::{MmuMeta, VAddr, PPN, VPN},
     AddressSpace,
 };
+use tg_syscall::SyscallId;
 use xmas_elf::{
     header::{self, HeaderPt2, Machine},
     program, ElfFile,
@@ -49,6 +51,7 @@ pub struct Process {
     pub heap_bottom: usize,
     /// 当前程序 break 位置（堆顶）
     pub program_brk: usize,
+    syscall_counts: BTreeMap<usize, isize>,
 }
 
 impl Process {
@@ -150,7 +153,19 @@ impl Process {
             address_space,
             heap_bottom,
             program_brk: heap_bottom,
+            syscall_counts: BTreeMap::new(),
         })
+    }
+
+    /// 在分发前记录当前进程的系统调用。
+    pub fn record_syscall(&mut self, id: SyscallId) {
+        let count = self.syscall_counts.entry(id.0).or_default();
+        *count = count.saturating_add(1);
+    }
+
+    /// 返回当前进程对指定系统调用的累计调用次数。
+    pub fn syscall_count(&self, id: usize) -> isize {
+        self.syscall_counts.get(&id).copied().unwrap_or(0)
     }
 
     /// 修改程序 break 位置（实现 sbrk 系统调用）。
