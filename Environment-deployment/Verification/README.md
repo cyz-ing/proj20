@@ -29,14 +29,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Environment-deployment
 | ch1 | 官方脚本确认输出 `Hello, world!`，退出码 0。 |
 | ch2 | `tg-rcore-tutorial-checker` 0.4.8，五项检查全部通过，退出码 0。 |
 
-## 组员独立复跑
-
-2026-12-06 15:56（北京时间）开始独立复跑，运行 ID 为 `20261206T075604Z-ea70cd91b798`。项目提交为 `f6d6a82984f154f1687a1133b479676593e8380b`，章节镜像实际检出的上游提交为 `d6330a6db1f81c8c1cfba5ec3db9923199398f24`。运行平台为 Linux amd64，Docker Engine 28.4.0。实测 rustc 和 Cargo 均为 1.100.1，QEMU 7.2.22，OpenSBI 1.1，章节检查器 0.4.8。
-
-| 验证项 | 独立复跑结果 |
-| --- | --- |
-| Rust、RISC-V64、QEMU | 三个镜像均构建成功并通过自检。Rust 离线单元测试 1/1 通过，RISC-V64 生成入口为 `0x80200000` 的 ELF，QEMU 输出 `PROJ20 QEMU RV64 BOOT OK`。 |
-| ch1 | 运行 `bash test.sh`，确认输出 `Hello, world!`，退出码 0。 |
-| ch2 | 运行 `bash test.sh`，官方检查器 5/5 通过，退出码 0。 |
-
-复跑报告总结果为 `PASS`，ENV 验收完成。原始证据为 `ENV-recheck.tar.gz`，SHA-256 为 `6a3775027b5468500537ae16cf824af6edee5a1ec95845bdf549d0f76e91cd618`。
+组员独立复跑待记录。
