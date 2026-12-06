@@ -47,6 +47,7 @@
 #![cfg_attr(not(target_arch = "riscv64"), allow(dead_code, unused_imports))]
 
 /// 文件系统模块：easy-fs 封装 + 统一 Fd 枚举
+mod deadlock;
 mod fs;
 /// 进程与线程模块：Process（资源容器）和 Thread（执行单元）
 mod process;
@@ -233,21 +234,23 @@ extern "C" fn rust_main() -> ! {
                     let current_proc = unsafe { (*processor).get_current_proc().unwrap() };
                     match current_proc.signal.handle_signals(ctx) {
                         SignalResult::ProcessKilled(exit_code) => unsafe {
-                            (*processor).make_current_exited(exit_code as _)
+                            crate::processor::finish_current(&mut *processor, exit_code as _)
                         },
                         _ => match syscall_ret {
                             Ret::Done(ret) => match id {
-                                Id::EXIT => unsafe { (*processor).make_current_exited(ret) },
+                                Id::EXIT => unsafe { crate::processor::finish_current(&mut *processor, ret) },
                                 // ─── 本章新增：同步原语阻塞处理 ───
-                                // 当 semaphore_down / mutex_lock / condvar_wait 返回 -1 时，
+                                // 当同步调用返回内部阻塞标记时，
                                 // 表示资源不可用，将当前线程标记为阻塞态
                                 Id::SEMAPHORE_DOWN | Id::MUTEX_LOCK | Id::CONDVAR_WAIT => {
                                     let ctx = &mut task.context.context;
-                                    *ctx.a_mut(0) = ret as _;
-                                    if ret == -1 {
+                                    if ret == deadlock::BLOCKED {
+                                        // 资源移交后才唤醒线程，届时此次调用返回成功。
+                                        *ctx.a_mut(0) = 0;
                                         // 阻塞：从就绪队列移除，等待资源释放后唤醒
                                         unsafe { (*processor).make_current_blocked() };
                                     } else {
+                                        *ctx.a_mut(0) = ret as _;
                                         // 成功获取：正常挂起（时间片轮转）
                                         unsafe { (*processor).make_current_suspend() };
                                     }
@@ -260,14 +263,14 @@ extern "C" fn rust_main() -> ! {
                             },
                             Ret::Unsupported(_) => {
                                 log::info!("id = {id:?}");
-                                unsafe { (*processor).make_current_exited(-2) };
+                                unsafe { crate::processor::finish_current(&mut *processor, -2) };
                             }
                         },
                     }
                 }
                 e => {
                     log::error!("unsupported trap: {e:?}");
-                    unsafe { (*processor).make_current_exited(-3) };
+                    unsafe { crate::processor::finish_current(&mut *processor, -3) };
                 }
             }
         } else {
@@ -346,6 +349,7 @@ fn map_portal(space: &AddressSpace<Sv39, Sv39Manager>) {
 /// - `SyncMutex` trait（mutex/semaphore/condvar 系统调用）
 /// - 所有操作通过 `ProcessorInner`（PThreadManager）进行双层管理
 mod impls {
+    use crate::deadlock::{BLOCKED, DEADLOCK};
     use crate::{
         build_flags,
         fs::{read_all, Fd, FS},
@@ -719,6 +723,9 @@ mod impls {
     impl SyncMutex for SyscallContext {
         /// 创建信号量（初始计数 = res_count）
         fn semaphore_create(&self, _caller: Caller, res_count: usize) -> isize {
+            if res_count > isize::MAX as usize {
+                return -1;
+            }
             let current_proc = PROCESSOR.get_mut().get_current_proc().unwrap();
             let id = if let Some(id) = current_proc.semaphore_list.iter().enumerate()
                 .find(|(_, item)| item.is_none()).map(|(id, _)| id)
@@ -729,15 +736,24 @@ mod impls {
                 current_proc.semaphore_list.push(Some(Arc::new(Semaphore::new(res_count))));
                 current_proc.semaphore_list.len() - 1
             };
+            current_proc.semaphore_resources.create(id, res_count);
             id as isize
         }
 
         /// V 操作：释放信号量，唤醒等待线程
         fn semaphore_up(&self, _caller: Caller, sem_id: usize) -> isize {
             let processor: *mut ProcessorInner = PROCESSOR.get_mut() as *mut ProcessorInner;
+            let tid = unsafe { (*processor).current().unwrap().tid };
             let current_proc = unsafe { (*processor).get_current_proc().unwrap() };
-            let sem = Arc::clone(current_proc.semaphore_list[sem_id].as_ref().unwrap());
-            if let Some(tid) = sem.up() {
+            let Some(sem) = current_proc.semaphore_list.get(sem_id).and_then(Option::as_ref) else {
+                return -1;
+            };
+            if sem.inner.exclusive_access().count == isize::MAX {
+                return -1;
+            }
+            let next = sem.up();
+            current_proc.semaphore_resources.release(tid, sem_id, next);
+            if let Some(tid) = next {
                 unsafe { (*processor).re_enque(tid); }
             }
             0
@@ -749,8 +765,16 @@ mod impls {
             let current = unsafe { (*processor).current().unwrap() };
             let tid = current.tid;
             let current_proc = unsafe { (*processor).get_current_proc().unwrap() };
-            let sem = Arc::clone(current_proc.semaphore_list[sem_id].as_ref().unwrap());
-            if !sem.down(tid) { -1 } else { 0 }
+            let Some(sem) = current_proc.semaphore_list.get(sem_id).and_then(Option::as_ref) else {
+                return -1;
+            };
+            let resources = &mut current_proc.semaphore_resources;
+            if current_proc.detect_deadlocks && resources.would_deadlock(tid, sem_id) {
+                return DEADLOCK;
+            }
+            let granted = sem.down(tid);
+            resources.acquire(tid, sem_id, granted);
+            if granted { 0 } else { BLOCKED }
         }
 
         /// 创建互斥锁（blocking=true 为阻塞锁）
@@ -759,23 +783,33 @@ mod impls {
                 Some(Arc::new(MutexBlocking::new()))
             } else { None };
             let current_proc = PROCESSOR.get_mut().get_current_proc().unwrap();
-            if let Some(id) = current_proc.mutex_list.iter().enumerate()
+            let id = if let Some(id) = current_proc.mutex_list.iter().enumerate()
                 .find(|(_, item)| item.is_none()).map(|(id, _)| id)
             {
                 current_proc.mutex_list[id] = new_mutex;
-                id as isize
+                id
             } else {
                 current_proc.mutex_list.push(new_mutex);
-                current_proc.mutex_list.len() as isize - 1
-            }
+                current_proc.mutex_list.len() - 1
+            };
+            current_proc.mutex_resources.create(id, 1);
+            id as isize
         }
 
         /// 解锁，唤醒等待线程
         fn mutex_unlock(&self, _caller: Caller, mutex_id: usize) -> isize {
             let processor: *mut ProcessorInner = PROCESSOR.get_mut() as *mut ProcessorInner;
+            let tid = unsafe { (*processor).current().unwrap().tid };
             let current_proc = unsafe { (*processor).get_current_proc().unwrap() };
-            let mutex = Arc::clone(current_proc.mutex_list[mutex_id].as_ref().unwrap());
-            if let Some(tid) = mutex.unlock() {
+            let Some(mutex) = current_proc.mutex_list.get(mutex_id).and_then(Option::as_ref) else {
+                return -1;
+            };
+            if !current_proc.mutex_resources.owns(tid, mutex_id) {
+                return -1;
+            }
+            let next = mutex.unlock();
+            current_proc.mutex_resources.release(tid, mutex_id, next);
+            if let Some(tid) = next {
                 unsafe { (*processor).re_enque(tid); }
             }
             0
@@ -787,8 +821,16 @@ mod impls {
             let current = unsafe { (*processor).current().unwrap() };
             let tid = current.tid;
             let current_proc = unsafe { (*processor).get_current_proc().unwrap() };
-            let mutex = Arc::clone(current_proc.mutex_list[mutex_id].as_ref().unwrap());
-            if !mutex.lock(tid) { -1 } else { 0 }
+            let Some(mutex) = current_proc.mutex_list.get(mutex_id).and_then(Option::as_ref) else {
+                return -1;
+            };
+            let resources = &mut current_proc.mutex_resources;
+            if current_proc.detect_deadlocks && resources.would_deadlock(tid, mutex_id) {
+                return DEADLOCK;
+            }
+            let granted = mutex.lock(tid);
+            resources.acquire(tid, mutex_id, granted);
+            if granted { 0 } else { BLOCKED }
         }
 
         /// 创建条件变量
@@ -823,19 +865,36 @@ mod impls {
             let current = unsafe { (*processor).current().unwrap() };
             let tid = current.tid;
             let current_proc = unsafe { (*processor).get_current_proc().unwrap() };
-            let condvar = Arc::clone(current_proc.condvar_list[condvar_id].as_ref().unwrap());
-            let mutex = Arc::clone(current_proc.mutex_list[mutex_id].as_ref().unwrap());
-            let (flag, waking_tid) = condvar.wait_with_mutex(tid, mutex);
+            if current_proc.condvar_list.get(condvar_id).and_then(Option::as_ref).is_none() {
+                return -1;
+            }
+            let Some(mutex) = current_proc.mutex_list.get(mutex_id).and_then(Option::as_ref) else {
+                return -1;
+            };
+            let resources = &mut current_proc.mutex_resources;
+            if !resources.owns(tid, mutex_id) {
+                return -1;
+            }
+            // 保留本章简化的条件变量路径，同时跟踪它的锁转交。
+            let waking_tid = mutex.unlock();
+            resources.release(tid, mutex_id, waking_tid);
+            let granted = mutex.lock(tid);
+            resources.acquire(tid, mutex_id, granted);
             if let Some(waking_tid) = waking_tid {
                 unsafe { (*processor).re_enque(waking_tid); }
             }
-            if !flag { -1 } else { 0 }
+            if granted { 0 } else { BLOCKED }
         }
 
-        /// 死锁检测（TODO 练习题）
+        /// 设置当前进程的死锁检测状态。
         fn enable_deadlock_detect(&self, _caller: Caller, is_enable: i32) -> isize {
-            tg_console::log::info!("enable_deadlock_detect: is_enable = {is_enable}, not implemented");
-            -1
+            match is_enable {
+                0 | 1 => {
+                    PROCESSOR.get_mut().get_current_proc().unwrap().detect_deadlocks = is_enable == 1;
+                    0
+                }
+                _ => -1,
+            }
         }
     }
 }
