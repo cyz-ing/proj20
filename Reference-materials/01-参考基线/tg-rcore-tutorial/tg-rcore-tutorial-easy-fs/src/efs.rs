@@ -3,7 +3,10 @@ use super::{
     SuperBlock,
 };
 use crate::BLOCK_SZ;
-use alloc::sync::Arc;
+use alloc::{
+    collections::{BTreeMap, BTreeSet},
+    sync::{Arc, Weak},
+};
 use spin::Mutex;
 ///An easy file system on block
 pub struct EasyFileSystem {
@@ -15,6 +18,9 @@ pub struct EasyFileSystem {
     pub data_bitmap: Bitmap,
     inode_area_start_block: u32,
     data_area_start_block: u32,
+    data_area_blocks: u32,
+    pub(crate) open_inodes: BTreeMap<u32, Weak<Inode>>,
+    pub(crate) orphaned_inodes: BTreeSet<u32>,
 }
 
 type DataBlock = [u8; BLOCK_SZ];
@@ -45,6 +51,9 @@ impl EasyFileSystem {
             data_bitmap,
             inode_area_start_block: 1 + inode_bitmap_blocks,
             data_area_start_block: 1 + inode_total_blocks + data_bitmap_blocks,
+            data_area_blocks,
+            open_inodes: BTreeMap::new(),
+            orphaned_inodes: BTreeSet::new(),
         };
         // 第二步：清盘（教学实现中直接全盘置零，简单直观）
         for i in 0..total_blocks {
@@ -98,6 +107,9 @@ impl EasyFileSystem {
                     ),
                     inode_area_start_block: 1 + super_block.inode_bitmap_blocks,
                     data_area_start_block: 1 + inode_total_blocks + super_block.data_bitmap_blocks,
+                    data_area_blocks: super_block.data_area_blocks,
+                    open_inodes: BTreeMap::new(),
+                    orphaned_inodes: BTreeSet::new(),
                 };
                 Arc::new(Mutex::new(efs))
             })
@@ -108,7 +120,7 @@ impl EasyFileSystem {
         // acquire efs lock temporarily
         let (block_id, block_offset) = efs.lock().get_disk_inode_pos(0);
         // release efs lock
-        Inode::new(block_id, block_offset, Arc::clone(efs), block_device)
+        Inode::new(0, block_id, block_offset, Arc::clone(efs), block_device)
     }
     /// Get inode by id
     pub fn get_disk_inode_pos(&self, inode_id: u32) -> (u32, usize) {
@@ -126,12 +138,29 @@ impl EasyFileSystem {
     }
     /// Allocate a new inode
     pub fn alloc_inode(&mut self) -> u32 {
-        self.inode_bitmap.alloc(&self.block_device).unwrap() as u32
+        self.try_alloc_inode().unwrap()
+    }
+
+    pub(crate) fn try_alloc_inode(&mut self) -> Option<u32> {
+        self.inode_bitmap.alloc(&self.block_device).map(|id| id as u32)
+    }
+
+    pub(crate) fn dealloc_inode(&mut self, inode_id: u32) {
+        self.inode_bitmap.dealloc(&self.block_device, inode_id as usize);
     }
 
     /// Allocate a data block
     pub fn alloc_data(&mut self) -> u32 {
-        self.data_bitmap.alloc(&self.block_device).unwrap() as u32 + self.data_area_start_block
+        self.try_alloc_data().unwrap()
+    }
+
+    pub(crate) fn try_alloc_data(&mut self) -> Option<u32> {
+        let index = self.data_bitmap.alloc(&self.block_device)?;
+        if index >= self.data_area_blocks as usize {
+            self.data_bitmap.dealloc(&self.block_device, index);
+            return None;
+        }
+        Some(self.data_area_start_block + index as u32)
     }
     /// Deallocate a data block
     pub fn dealloc_data(&mut self, block_id: u32) {

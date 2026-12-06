@@ -1,7 +1,7 @@
 //! 处理器管理模块
 //!
 //! 与第五章完全相同：PROCESSOR 全局管理器 + ProcManager 进程管理器。
-//! 调度算法仍为简单的 FIFO/RR。
+//! 使用 Stride 调度，在累计 stride 相同时按入队顺序选取。
 //!
 //! 教程阅读建议：
 //!
@@ -38,7 +38,7 @@ impl Processor {
 /// 全局处理器管理器实例
 pub static PROCESSOR: Processor = Processor::new();
 
-/// 进程管理器（FIFO 调度）
+/// 进程管理器
 pub struct ProcManager {
     /// 所有进程实体的映射表
     tasks: BTreeMap<ProcId, Process>,
@@ -70,7 +70,9 @@ impl Manage<Process, ProcId> for ProcManager {
     /// 删除进程
     #[inline]
     fn delete(&mut self, id: ProcId) {
-        self.tasks.remove(&id);
+        if let Some(process) = self.tasks.remove(&id) {
+            process.release();
+        }
     }
 }
 
@@ -79,8 +81,16 @@ impl Schedule<ProcId> for ProcManager {
     fn add(&mut self, id: ProcId) {
         self.ready_queue.push_back(id);
     }
-    /// 从就绪队列头部取出
+    /// 取出累计 stride 最小的就绪进程并增加其步长。
     fn fetch(&mut self) -> Option<ProcId> {
-        self.ready_queue.pop_front()
+        const BIG_STRIDE: u128 = 1 << 63;
+        let (index, _) = self.ready_queue
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, id)| self.tasks[id].stride)?;
+        let id = self.ready_queue.remove(index).unwrap();
+        let process = self.tasks.get_mut(&id).unwrap();
+        process.stride += BIG_STRIDE / process.priority as u128;
+        Some(id)
     }
 }

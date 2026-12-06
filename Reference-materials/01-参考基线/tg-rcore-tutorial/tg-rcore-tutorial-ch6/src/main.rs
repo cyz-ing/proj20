@@ -225,7 +225,8 @@ extern "C" fn rust_main() -> ! {
                         Ret::Done(ret) => match id {
                             Id::EXIT => unsafe { (*processor).make_current_exited(ret) },
                             _ => {
-                                let ctx = &mut task.context.context;
+                                let current = unsafe { (*processor).current().unwrap() };
+                                let ctx = &mut current.context.context;
                                 *ctx.a_mut(0) = ret as _;
                                 unsafe { (*processor).make_current_suspend() };
                             }
@@ -337,7 +338,7 @@ fn map_portal(space: &AddressSpace<Sv39, Sv39Manager>) {
 /// - `open`：打开文件，返回文件描述符
 /// - `close`：关闭文件描述符
 /// - `read`/`write`：支持文件读写（不仅限于标准 I/O）
-/// - `linkat`/`unlinkat`/`fstat`：硬链接相关（TODO 练习题）
+/// - `linkat`/`unlinkat`/`fstat`：硬链接和 inode 元数据
 mod impls {
     use crate::{
         build_flags,
@@ -347,12 +348,12 @@ mod impls {
         Sv39, PROCESSOR,
     };
     use alloc::vec::Vec;
-    use alloc::{alloc::alloc_zeroed, string::String};
+    use alloc::{alloc::{alloc_zeroed, dealloc}, string::String};
     use core::{alloc::Layout, ptr::NonNull};
     use spin::Mutex;
     use tg_console::log;
     use tg_easy_fs::UserBuffer;
-    use tg_easy_fs::{FSManager, OpenFlags};
+    use tg_easy_fs::{FSManager, Inode, OpenFlags};
     use tg_kernel_vm::{
         page_table::{MmuMeta, Pte, VAddr, VmFlags, PPN, VPN},
         PageManager,
@@ -369,7 +370,7 @@ mod impls {
 
     impl Sv39Manager {
         /// 自定义标志位：标记此页面由内核分配
-        const OWNED: VmFlags<Sv39> = unsafe { VmFlags::from_raw(1 << 8) };
+        pub(crate) const OWNED: VmFlags<Sv39> = unsafe { VmFlags::from_raw(1 << 8) };
 
         /// 分配对齐的物理页面（已清零）
         #[inline]
@@ -387,7 +388,10 @@ mod impls {
     impl PageManager<Sv39> for Sv39Manager {
         #[inline]
         fn new_root() -> Self {
-            Self(NonNull::new(Self::page_alloc(1)).unwrap())
+            Self::try_new_root().unwrap()
+        }
+        fn try_new_root() -> Option<Self> {
+            NonNull::new(Self::page_alloc(1)).map(Self)
         }
         #[inline]
         fn root_ppn(&self) -> PPN<Sv39> {
@@ -411,14 +415,24 @@ mod impls {
         }
         #[inline]
         fn allocate(&mut self, len: usize, flags: &mut VmFlags<Sv39>) -> NonNull<u8> {
-            *flags |= Self::OWNED;
-            NonNull::new(Self::page_alloc(len)).unwrap()
+            self.try_allocate(len, flags).unwrap()
         }
-        fn deallocate(&mut self, _pte: Pte<Sv39>, _len: usize) -> usize {
-            todo!()
+        fn try_allocate(&mut self, len: usize, flags: &mut VmFlags<Sv39>) -> Option<NonNull<u8>> {
+            *flags |= Self::OWNED;
+            NonNull::new(Self::page_alloc(len))
+        }
+        fn deallocate(&mut self, pte: Pte<Sv39>, len: usize) -> usize {
+            let page_size = 1 << Sv39::PAGE_BITS;
+            let layout = Layout::from_size_align(len * page_size, page_size).unwrap();
+            // SAFETY: 物理页由本管理器按相同大小独立分配。
+            unsafe { dealloc(self.p_to_v(pte.ppn()).as_ptr(), layout) };
+            len
         }
         fn drop_root(&mut self) {
-            todo!()
+            let page_size = 1 << Sv39::PAGE_BITS;
+            let layout = Layout::from_size_align(page_size, page_size).unwrap();
+            // SAFETY: 根页表已停止使用，且由 try_new_root 分配。
+            unsafe { dealloc(self.0.cast().as_ptr(), layout) };
         }
     }
 
@@ -443,6 +457,54 @@ mod impls {
     const READABLE: VmFlags<Sv39> = build_flags("RV");
     /// 可写权限标志
     const WRITEABLE: VmFlags<Sv39> = build_flags("W_V");
+
+    fn user_byte(process: &ProcStruct, address: usize, flags: VmFlags<Sv39>) -> Option<NonNull<u8>> {
+        let va = VAddr::new(address);
+        if va.val() != address {
+            return None;
+        }
+        process.address_space.translate(va, flags | build_flags("UV"))
+    }
+
+    fn read_name(process: &ProcStruct, path: usize, len: Option<usize>) -> Option<String> {
+        let mut name = [0u8; Inode::NAME_MAX + 1];
+        let limit = match len {
+            Some(count) if (1..=Inode::NAME_MAX).contains(&count) => count,
+            Some(_) => return None,
+            None => name.len(),
+        };
+        for (offset, byte) in name[..limit].iter_mut().enumerate() {
+            let ptr = user_byte(process, path.checked_add(offset)?, READABLE)?;
+            // SAFETY: 当前进程的页表已验证该用户字节可读。
+            *byte = unsafe { ptr.as_ptr().read() };
+            if len.is_none() && *byte == 0 {
+                return core::str::from_utf8(&name[..offset]).ok().map(String::from);
+            }
+        }
+        len?;
+        core::str::from_utf8(&name[..limit]).ok().map(String::from)
+    }
+
+    fn write_stat(process: &ProcStruct, address: usize, stat: &Stat) -> Option<()> {
+        let len = core::mem::size_of::<Stat>();
+        let page_size = 1 << Sv39::PAGE_BITS;
+        let first_len = len.min(page_size - (address & (page_size - 1)));
+        let first = user_byte(process, address, WRITEABLE)?;
+        let second = if first_len < len {
+            Some(user_byte(process, address.checked_add(first_len)?, WRITEABLE)?)
+        } else {
+            None
+        };
+        // SAFETY: Stat 的全部 ABI 字段已初始化。写入前已检查两个用户页的权限。
+        unsafe {
+            let source = core::ptr::from_ref(stat).cast::<u8>();
+            core::ptr::copy_nonoverlapping(source, first.as_ptr(), first_len);
+            if let Some(second) = second {
+                core::ptr::copy_nonoverlapping(source.add(first_len), second.as_ptr(), len - first_len);
+            }
+        }
+        Some(())
+    }
 
     /// IO 系统调用实现：read、write、open、close
     ///
@@ -537,35 +599,18 @@ mod impls {
         /// 通过 easy-fs 文件系统打开文件，分配新的文件描述符。
         fn open(&self, _caller: Caller, path: usize, flags: usize) -> isize {
             let current = PROCESSOR.get_mut().current().unwrap();
-            if let Some(ptr) = current.address_space.translate(VAddr::new(path), READABLE) {
-                // 从用户空间逐字符读取文件路径（需要地址翻译）
-                let mut string = String::new();
-                let mut raw_ptr: *mut u8 = ptr.as_ptr();
-                loop {
-                    unsafe {
-                        let ch = *raw_ptr;
-                        if ch == 0 {
-                            break;
-                        }
-                        string.push(ch as char);
-                        raw_ptr = (raw_ptr as usize + 1) as *mut u8;
-                    }
-                }
-
-                // 通过文件系统打开文件，分配新的文件描述符
-                if let Some(fd) =
-                    FS.open(string.as_str(), OpenFlags::from_bits(flags as u32).unwrap())
-                {
-                    let new_fd = current.fd_table.len();
-                    current.fd_table.push(Some(Mutex::new(fd.as_ref().clone())));
-                    new_fd as isize
-                } else {
-                    -1
-                }
-            } else {
-                log::error!("ptr not writeable");
-                -1
-            }
+            let Some(name) = read_name(current, path, None) else {
+                return -1;
+            };
+            let Some(flags) = u32::try_from(flags).ok().and_then(OpenFlags::from_bits) else {
+                return -1;
+            };
+            let Some(file) = FS.open(&name, flags) else {
+                return -1;
+            };
+            let fd = current.fd_table.len();
+            current.fd_table.push(Some(Mutex::new(file.as_ref().clone())));
+            fd as isize
         }
 
         /// close 系统调用：关闭文件描述符
@@ -580,35 +625,44 @@ mod impls {
         }
 
         /// linkat 系统调用：创建硬链接
-        ///
-        /// TODO: 实现 linkat 系统调用（练习题）
         fn linkat(
             &self,
             _caller: Caller,
             _olddirfd: i32,
-            _oldpath: usize,
+            oldpath: usize,
             _newdirfd: i32,
-            _newpath: usize,
+            newpath: usize,
             _flags: u32,
         ) -> isize {
-            tg_console::log::info!("linkat: not implemented");
-            -1
+            let current = PROCESSOR.get_mut().current().unwrap();
+            match (read_name(current, oldpath, None), read_name(current, newpath, None)) {
+                (Some(src), Some(dst)) => FS.link(&src, &dst),
+                _ => -1,
+            }
         }
 
         /// unlinkat 系统调用：删除硬链接
-        ///
-        /// TODO: 实现 unlinkat 系统调用（练习题）
-        fn unlinkat(&self, _caller: Caller, _dirfd: i32, _path: usize, _flags: u32) -> isize {
-            tg_console::log::info!("unlinkat: not implemented");
-            -1
+        fn unlinkat(&self, _caller: Caller, _dirfd: i32, path: usize, _flags: u32) -> isize {
+            let current = PROCESSOR.get_mut().current().unwrap();
+            read_name(current, path, None).map_or(-1, |name| FS.unlink(&name))
         }
 
         /// fstat 系统调用：获取文件状态
-        ///
-        /// TODO: 实现 fstat 系统调用（练习题）
-        fn fstat(&self, _caller: Caller, _fd: usize, _st: usize) -> isize {
-            tg_console::log::info!("fstat: not implemented");
-            -1
+        fn fstat(&self, _caller: Caller, fd: usize, st: usize) -> isize {
+            let process = PROCESSOR.get_mut().current().unwrap();
+            let Some(file) = process.fd_table.get(fd).and_then(Option::as_ref) else {
+                return -1;
+            };
+            let file = file.lock();
+            let Some(inode) = file.inode.as_ref() else {
+                return -1;
+            };
+            let (id, directory, links) = inode.metadata();
+            let mut stat = Stat::new();
+            stat.ino = u64::from(id);
+            stat.mode = if directory { StatMode::DIR } else { StatMode::FILE };
+            stat.nlink = links;
+            write_stat(process, st, &stat).map_or(-1, |()| 0)
         }
     }
 
@@ -625,7 +679,9 @@ mod impls {
             let processor: *mut PManager<ProcStruct, ProcManager> = PROCESSOR.get_mut() as *mut _;
             let current = unsafe { (*processor).current().unwrap() };
             let parent_pid = current.pid;
-            let mut child_proc = current.fork().unwrap();
+            let Some(mut child_proc) = current.fork() else {
+                return -1;
+            };
             let pid = child_proc.pid;
             let context = &mut child_proc.context.context;
             *context.a_mut(0) = 0 as _;
@@ -639,15 +695,9 @@ mod impls {
         ///
         /// 与第五章不同：程序从 easy-fs 文件系统中读取，而非内存中的 APPS 表
         fn exec(&self, _caller: Caller, path: usize, count: usize) -> isize {
-            const READABLE: VmFlags<Sv39> = build_flags("RV");
             let current = PROCESSOR.get_mut().current().unwrap();
-            current
-                .address_space
-                .translate::<u8>(VAddr::new(path), READABLE)
-                .map(|ptr| unsafe {
-                    core::str::from_utf8_unchecked(core::slice::from_raw_parts(ptr.as_ptr(), count))
-                })
-                .and_then(|name| FS.open(name, OpenFlags::RDONLY))
+            read_name(current, path, Some(count))
+                .and_then(|name| FS.open(&name, OpenFlags::RDONLY))
                 .map_or_else(
                     || {
                         log::error!("unknown app, select one in the list: ");
@@ -661,8 +711,10 @@ mod impls {
                     },
                     |fd| {
                         // 从文件系统读取完整 ELF 数据并加载
-                        current.exec(ElfFile::new(&read_all(fd)).unwrap());
-                        0
+                        ElfFile::new(&read_all(fd))
+                            .ok()
+                            .and_then(|elf| current.exec(elf))
+                            .map_or(-1, |()| 0)
                     },
                 )
         }
@@ -693,14 +745,23 @@ mod impls {
             current.pid.get_usize() as _
         }
 
-        /// spawn 系统调用（TODO 练习题）
-        fn spawn(&self, _caller: Caller, _path: usize, _count: usize) -> isize {
-            let current = PROCESSOR.get_mut().current().unwrap();
-            tg_console::log::info!(
-                "spawn: parent pid = {}, not implemented",
-                current.pid.get_usize()
-            );
-            -1
+        /// 从文件系统加载程序并将新进程登记为当前进程的子进程。
+        fn spawn(&self, _caller: Caller, path: usize, count: usize) -> isize {
+            let processor = PROCESSOR.get_mut();
+            let parent = processor.current().unwrap();
+            let Some(file) = read_name(parent, path, Some(count))
+                .and_then(|name| FS.open(&name, OpenFlags::RDONLY))
+            else {
+                return -1;
+            };
+            let data = read_all(file);
+            let Some(child) = ElfFile::new(&data).ok().and_then(ProcStruct::from_elf) else {
+                return -1;
+            };
+            let parent_id = parent.pid;
+            let pid = child.pid;
+            processor.add(pid, child, parent_id);
+            pid.get_usize() as isize
         }
 
         /// sbrk 系统调用：调整堆大小
@@ -721,15 +782,13 @@ mod impls {
             0
         }
 
-        /// set_priority 系统调用（TODO 练习题）
+        /// 设置当前进程在 Stride 调度中的优先级。
         fn set_priority(&self, _caller: Caller, prio: isize) -> isize {
-            let current = PROCESSOR.get_mut().current().unwrap();
-            tg_console::log::info!(
-                "set_priority: pid = {}, prio = {}, not implemented",
-                current.pid.get_usize(),
-                prio
-            );
-            -1
+            if prio < 2 {
+                return -1;
+            }
+            PROCESSOR.get_mut().current().unwrap().priority = prio as usize;
+            prio
         }
     }
 
@@ -765,7 +824,7 @@ mod impls {
 
     /// 内存管理系统调用实现
     impl Memory for SyscallContext {
-        /// mmap 系统调用（TODO 练习题）
+        /// 映射匿名内存。
         fn mmap(
             &self,
             _caller: Caller,
@@ -776,16 +835,16 @@ mod impls {
             _fd: i32,
             _offset: usize,
         ) -> isize {
-            tg_console::log::info!(
-                "mmap: addr = {addr:#x}, len = {len}, prot = {prot}, not implemented"
-            );
-            -1
+            PROCESSOR.get_mut().current().unwrap()
+                .map_anonymous(addr, len, prot)
+                .map_or(-1, |()| 0)
         }
 
-        /// munmap 系统调用（TODO 练习题）
+        /// 取消用户内存映射并释放物理页。
         fn munmap(&self, _caller: Caller, addr: usize, len: usize) -> isize {
-            tg_console::log::info!("munmap: addr = {addr:#x}, len = {len}, not implemented");
-            -1
+            PROCESSOR.get_mut().current().unwrap()
+                .unmap(addr, len)
+                .map_or(-1, |()| 0)
         }
     }
 }
