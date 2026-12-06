@@ -20,6 +20,13 @@ use page_table::{Pte, VmFlags, VmMeta, PPN};
 pub trait PageManager<Meta: VmMeta> {
     /// 新建根页表页。
     fn new_root() -> Self;
+    /// 尝试创建根页表页。
+    fn try_new_root() -> Option<Self>
+    where
+        Self: Sized,
+    {
+        Some(Self::new_root())
+    }
 
     /// 获取根页表。
     fn root_ptr(&self) -> NonNull<Pte<Meta>>;
