@@ -246,9 +246,14 @@ extern "C" fn schedule() -> ! {
             scause::Trap::Exception(scause::Exception::UserEnvCall) => {
                 use tg_syscall::{SyscallId as Id, SyscallResult as Ret};
 
-                let ctx = &mut ctx.context;
-                let id: Id = ctx.a(7).into();
-                let args = [ctx.a(0), ctx.a(1), ctx.a(2), ctx.a(3), ctx.a(4), ctx.a(5)];
+                let (id, args) = {
+                    let process = unsafe { &mut PROCESSES.get_mut()[0] };
+                    let ctx = &process.context.context;
+                    let id: Id = ctx.a(7).into();
+                    let args = [ctx.a(0), ctx.a(1), ctx.a(2), ctx.a(3), ctx.a(4), ctx.a(5)];
+                    process.record_syscall(id);
+                    (id, args)
+                };
                 match tg_syscall::handle(Caller { entity: 0, flow: 0 }, id, args) {
                     Ret::Done(ret) => match id {
                         // exit：移除进程
@@ -257,6 +262,7 @@ extern "C" fn schedule() -> ! {
                         },
                         // 其他系统调用：写回返回值，sepc += 4
                         _ => {
+                            let ctx = unsafe { &mut PROCESSES.get_mut()[0].context.context };
                             *ctx.a_mut(0) = ret as _;
                             ctx.move_next();
                         }
@@ -555,23 +561,36 @@ mod impls {
         }
     }
 
-    /// Trace 系统调用实现（练习题需要完成的部分）
-    ///
-    /// 引入虚存机制后，原来的 trace 实现无效了，需要：
-    /// - 读取时检查用户地址是否可见且可读
-    /// - 写入时检查用户地址是否可见且可写
-    /// - 使用 translate() 方法进行地址翻译和权限检查
+    /// 通过当前进程的页表访问单字节，或查询该进程的系统调用次数。
     impl Trace for SyscallContext {
-        #[inline]
-        fn trace(
-            &self,
-            _caller: Caller,
-            _trace_request: usize,
-            _id: usize,
-            _data: usize,
-        ) -> isize {
-            tg_console::log::info!("trace: not implemented");
-            -1
+        fn trace(&self, caller: Caller, request: usize, id: usize, data: usize) -> isize {
+            const READABLE: VmFlags<Sv39> = build_flags("U_RV");
+            const WRITABLE: VmFlags<Sv39> = build_flags("U_WV");
+            const SV39_SIGN_SHIFT: u32 = usize::BITS - 39;
+
+            let process = &unsafe { PROCESSES.get_mut() }[caller.entity];
+            let flags = match request {
+                0 => READABLE,
+                1 => WRITABLE,
+                2 => return process.syscall_count(id),
+                _ => return -1,
+            };
+            // Sv39 要求高位复制第 38 位。先检查完整地址，避免页表索引折叠高位。
+            if ((id << SV39_SIGN_SHIFT) as isize >> SV39_SIGN_SHIFT) as usize != id {
+                return -1;
+            }
+            let Some(ptr) = process.address_space.translate::<u8>(VAddr::new(id), flags) else {
+                return -1;
+            };
+            // SAFETY: translate 已验证该字节所在页有效，并具备当前请求所需的用户权限。
+            unsafe {
+                if request == 0 {
+                    ptr.as_ptr().read_volatile() as isize
+                } else {
+                    ptr.as_ptr().write_volatile(data as u8);
+                    0
+                }
+            }
         }
     }
 
