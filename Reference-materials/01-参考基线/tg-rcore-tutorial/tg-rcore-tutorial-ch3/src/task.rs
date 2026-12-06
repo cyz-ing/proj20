@@ -18,6 +18,17 @@
 use tg_kernel_context::LocalContext;
 use tg_syscall::{Caller, SyscallId};
 
+const COUNTED_SYSCALLS: [SyscallId; 5] = [
+    SyscallId::WRITE,
+    SyscallId::EXIT,
+    SyscallId::SCHED_YIELD,
+    SyscallId::CLOCK_GETTIME,
+    SyscallId::TRACE,
+];
+
+// CH3 为每个应用预留 2 MiB，加载器将镜像之后的空间清零（含 BSS）。
+const USER_APP_SLOT_SIZE: usize = 0x20_0000;
+
 /// 任务控制块（Task Control Block, TCB）
 ///
 /// 每个用户程序对应一个 TCB，包含：
@@ -32,6 +43,8 @@ pub struct TaskControlBlock {
     /// 用户栈：8 KiB（1024 个 usize = 1024 × 8 = 8192 字节）
     /// 每个任务拥有独立的栈空间，避免栈溢出影响其他任务
     stack: [usize; 1024],
+    app_base: usize,
+    syscall_counts: [isize; COUNTED_SYSCALLS.len()],
 }
 
 /// 调度事件
@@ -55,6 +68,8 @@ impl TaskControlBlock {
         ctx: LocalContext::empty(),
         finish: false,
         stack: [0; 1024],
+        app_base: 0,
+        syscall_counts: [0; COUNTED_SYSCALLS.len()],
     };
 
     /// 初始化一个任务
@@ -65,6 +80,8 @@ impl TaskControlBlock {
     pub fn init(&mut self, entry: usize) {
         self.stack.fill(0);
         self.finish = false;
+        self.app_base = entry;
+        self.syscall_counts.fill(0);
         self.ctx = LocalContext::user(entry);
         // 栈从高地址向低地址增长，所以 sp 指向栈顶（数组末尾之后的地址）
         *self.ctx.sp_mut() = self.stack.as_ptr() as usize + core::mem::size_of_val(&self.stack);
@@ -98,7 +115,15 @@ impl TaskControlBlock {
             self.ctx.a(4),
             self.ctx.a(5),
         ];
-        match tg_syscall::handle(Caller { entity: 0, flow: 0 }, id, args) {
+        if let Some(index) = Self::syscall_index(id) {
+            self.syscall_counts[index] = self.syscall_counts[index].saturating_add(1);
+        }
+        let result = if id == Id::TRACE {
+            Ret::Done(self.trace(args[0], args[1], args[2]))
+        } else {
+            tg_syscall::handle(Caller { entity: 0, flow: 0 }, id, args)
+        };
+        match result {
             Ret::Done(ret) => match id {
                 // exit 系统调用：返回退出事件
                 Id::EXIT => Event::Exit(self.ctx.a(0)),
@@ -117,6 +142,36 @@ impl TaskControlBlock {
             },
             // 不支持的系统调用
             Ret::Unsupported(_) => Event::UnsupportedSyscall(id),
+        }
+    }
+
+    fn syscall_index(id: SyscallId) -> Option<usize> {
+        COUNTED_SYSCALLS.iter().position(|&syscall| syscall == id)
+    }
+
+    fn trace(&mut self, request: usize, id: usize, data: usize) -> isize {
+        match request {
+            0 | 1 => {
+                let stack_start = self.stack.as_mut_ptr() as usize;
+                let stack_end = stack_start + core::mem::size_of_val(&self.stack);
+                let app_end = self.app_base + USER_APP_SLOT_SIZE;
+                let in_stack = (stack_start..stack_end).contains(&id);
+                let in_app = (self.app_base..app_end).contains(&id);
+                if !in_stack && !in_app {
+                    return -1;
+                }
+                // SAFETY: id 指向当前任务的应用槽或栈，且 u8 的对齐要求为 1。
+                unsafe {
+                    if request == 0 {
+                        (id as *const u8).read_volatile() as isize
+                    } else {
+                        (id as *mut u8).write_volatile(data as u8);
+                        0
+                    }
+                }
+            }
+            2 => Self::syscall_index(SyscallId(id)).map_or(0, |index| self.syscall_counts[index]),
+            _ => -1,
         }
     }
 }
