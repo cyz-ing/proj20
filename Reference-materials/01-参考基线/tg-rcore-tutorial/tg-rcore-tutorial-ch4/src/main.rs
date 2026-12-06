@@ -363,7 +363,7 @@ fn kernel_space(
 /// 用户传入的指针是虚拟地址，内核需要通过页表将其翻译为物理地址才能访问。
 mod impls {
     use crate::{build_flags, Sv39, PROCESSES};
-    use alloc::alloc::alloc_zeroed;
+    use alloc::alloc::{alloc_zeroed, dealloc};
     use core::{alloc::Layout, ptr::NonNull};
     use tg_console::log;
     use tg_kernel_vm::{
@@ -434,12 +434,20 @@ mod impls {
         /// 分配物理页面：清零并标记为内核拥有
         #[inline]
         fn allocate(&mut self, len: usize, flags: &mut VmFlags<Sv39>) -> NonNull<u8> {
-            *flags |= Self::OWNED;
-            NonNull::new(Self::page_alloc(len)).unwrap()
+            self.try_allocate(len, flags).unwrap()
         }
 
-        fn deallocate(&mut self, _pte: Pte<Sv39>, _len: usize) -> usize {
-            todo!()
+        fn try_allocate(&mut self, len: usize, flags: &mut VmFlags<Sv39>) -> Option<NonNull<u8>> {
+            *flags |= Self::OWNED;
+            NonNull::new(Self::page_alloc(len))
+        }
+
+        fn deallocate(&mut self, pte: Pte<Sv39>, len: usize) -> usize {
+            let page_size = 1 << Sv39::PAGE_BITS;
+            let layout = Layout::from_size_align(len * page_size, page_size).unwrap();
+            // SAFETY: 调用方仅传入由本管理器按相同大小独立分配的页。
+            unsafe { dealloc(self.p_to_v(pte.ppn()).as_ptr(), layout) };
+            len
         }
 
         fn drop_root(&mut self) {
@@ -594,14 +602,14 @@ mod impls {
         }
     }
 
-    /// Memory 系统调用实现（练习题需要完成的部分）
+    /// 匿名映射与解除映射。
     ///
     /// - `mmap`：将物理内存映射到用户虚拟地址空间
     /// - `munmap`：取消虚拟内存映射
     impl Memory for SyscallContext {
         fn mmap(
             &self,
-            _caller: Caller,
+            caller: Caller,
             addr: usize,
             len: usize,
             prot: i32,
@@ -609,15 +617,17 @@ mod impls {
             _fd: i32,
             _offset: usize,
         ) -> isize {
-            tg_console::log::info!(
-                "mmap: addr = {addr:#x}, len = {len}, prot = {prot}, not implemented"
-            );
-            -1
+            let process = unsafe { &mut PROCESSES.get_mut()[caller.entity] };
+            process
+                .map_anonymous(addr, len, prot)
+                .map_or(-1, |()| 0)
         }
 
-        fn munmap(&self, _caller: Caller, addr: usize, len: usize) -> isize {
-            tg_console::log::info!("munmap: addr = {addr:#x}, len = {len}, not implemented");
-            -1
+        fn munmap(&self, caller: Caller, addr: usize, len: usize) -> isize {
+            let process = unsafe { &mut PROCESSES.get_mut()[caller.entity] };
+            process
+                .unmap(addr, len)
+                .map_or(-1, |()| 0)
         }
     }
 }

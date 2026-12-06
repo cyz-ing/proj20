@@ -10,7 +10,6 @@
 
 extern crate alloc;
 
-use alloc::alloc::handle_alloc_error;
 use core::{
     alloc::{GlobalAlloc, Layout},
     cell::UnsafeCell,
@@ -126,7 +125,7 @@ unsafe impl GlobalAlloc for Global {
         if let Ok((ptr, _)) = heap_mut().allocate_layout::<u8>(layout) {
             ptr.as_ptr()
         } else {
-            handle_alloc_error(layout)
+            core::ptr::null_mut()
         }
     }
 

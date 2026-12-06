@@ -44,6 +44,11 @@ pub trait PageManager<Meta: VmMeta> {
     /// `flags` 允许分配器按策略回填页属性（例如 COW 或自定义位）。
     fn allocate(&mut self, len: usize, flags: &mut VmFlags<Meta>) -> NonNull<u8>;
 
+    /// 尝试分配物理页。支持可恢复分配失败的页管理器返回 `None`。
+    fn try_allocate(&mut self, len: usize, flags: &mut VmFlags<Meta>) -> Option<NonNull<u8>> {
+        Some(self.allocate(len, flags))
+    }
+
     /// 从地址空间释放 `pte` 指示的 `len` 个物理页。
     fn deallocate(&mut self, pte: Pte<Meta>, len: usize) -> usize;
 
