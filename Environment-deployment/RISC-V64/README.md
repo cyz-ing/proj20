@@ -7,7 +7,7 @@ Docker 镜像以 Debian Bookworm 为基础，包含 Rust 的 `riscv64gc-unknown-
 启动 Docker Desktop 或 Linux 上的 Docker Engine，使用 Linux 容器。从仓库根目录或解压后的 ZIP 根目录执行以下命令。首次构建需要访问镜像仓库、Debian 软件源、Rust 分发站和 crates.io。
 
 ```sh
-docker build -t proj20-riscv64 environment-deployment/RISC-V64
+docker build -t proj20-riscv64 Environment-deployment/RISC-V64
 docker run --rm proj20-riscv64
 ```
 

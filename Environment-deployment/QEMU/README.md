@@ -7,7 +7,7 @@
 启动支持 Linux 容器的 Docker。从仓库根目录执行以下命令，通过 GitHub ZIP 下载后也可在解压目录的根目录执行。
 
 ```text
-docker build -t proj20-qemu environment-deployment/QEMU
+docker build -t proj20-qemu Environment-deployment/QEMU
 docker run --rm proj20-qemu
 ```
 

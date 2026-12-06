@@ -7,7 +7,7 @@
 启动支持 Linux 容器的 Docker 引擎。从仓库根目录（下载 ZIP 时，从解压出的项目根目录）执行以下命令。首次构建需要网络访问。
 
 ```sh
-docker build -t proj20-rust environment-deployment/Rust
+docker build -t proj20-rust Environment-deployment/Rust
 docker run --rm --network none proj20-rust
 ```
 
