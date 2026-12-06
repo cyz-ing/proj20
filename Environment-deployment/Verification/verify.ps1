@@ -92,7 +92,7 @@ try {
     $qemu = Build-Image 'qemu' 'Environment-deployment/QEMU'
     $null = Invoke-DockerStep 'qemu-smoke' @('run','--rm','--network','none',$qemu) -IncludeOutput
 
-    $chapters = Build-Image 'chapters' 'Environment-deployment/verification' @('--build-arg',"RISCV_IMAGE=$riscvTag")
+    $chapters = Build-Image 'chapters' 'Environment-deployment/Verification' @('--build-arg',"RISCV_IMAGE=$riscvTag")
     $null = Invoke-DockerStep 'chapter-versions' @('run','--rm','--network','none',$chapters,'sh','-ec',
         'git rev-parse HEAD && rustc --version && cargo --version && qemu-system-riscv64 --version && tg-rcore-tutorial-checker --version') -IncludeOutput
     foreach ($chapter in 1, 2) {
