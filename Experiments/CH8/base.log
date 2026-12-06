@@ -1,0 +1,973 @@
+运行 ch8 基础测试...
+     Removed 0 files
+[0;33m────────── cargo run 输出 ──────────[0m
+[0;33mcargo run 超时: 300s（TIMEOUT_SEC）[0m
+warning: `package.homepage` is redundant with `package.repository`
+  --> /baseline/Cargo.toml:11:12
+   |
+10 | repository = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |              -----------------------------------------------
+11 | homepage = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `tg-rcore-tutorial` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+  --> /baseline/Cargo.toml:11:12
+   |
+10 | repository = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |              -----------------------------------------------
+11 | homepage = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `tg-rcore-tutorial` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling unicode-ident v1.0.27
+   Compiling scopeguard v1.2.0
+   Compiling serde_core v1.0.229
+   Compiling scopeguard v1.2.0
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling serde v1.0.229
+   Compiling equivalent v1.0.3
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling hashbrown v0.17.2
+   Compiling toml_write v0.1.2
+   Compiling toml_write v0.1.2
+   Compiling nb v1.1.0
+   Compiling nb v1.1.0
+   Compiling winnow v0.7.15
+   Compiling winnow v0.7.15
+   Compiling numeric-enum-macro v0.2.0
+   Compiling numeric-enum-macro v0.2.0
+   Compiling bitflags v1.3.2
+   Compiling bitflags v1.3.2
+   Compiling cfg-if v1.0.5
+   Compiling cfg-if v1.0.5
+   Compiling log v0.4.35
+   Compiling void v1.0.2
+   Compiling riscv v0.10.1
+   Compiling log v0.4.35
+   Compiling void v1.0.2
+   Compiling riscv v0.10.1
+   Compiling static_assertions v1.1.0
+   Compiling bit_field v0.10.4
+   Compiling static_assertions v1.1.0
+   Compiling bit_field v0.10.4
+   Compiling tg-rcore-tutorial-linker v0.4.8 (/baseline/tg-rcore-tutorial-linker)
+   Compiling tg-rcore-tutorial-linker v0.4.8 (/baseline/tg-rcore-tutorial-linker)
+   Compiling critical-section v1.2.0
+   Compiling tg-rcore-tutorial-syscall v0.4.8 (/baseline/tg-rcore-tutorial-syscall)
+   Compiling critical-section v1.2.0
+   Compiling tg-rcore-tutorial-syscall v0.4.8 (/baseline/tg-rcore-tutorial-syscall)
+   Compiling lock_api v0.4.14
+   Compiling nb v0.1.3
+   Compiling lock_api v0.4.14
+   Compiling nb v0.1.3
+   Compiling zero v0.1.3
+   Compiling zero v0.1.3
+   Compiling tg-rcore-tutorial-task-manage v0.4.8 (/baseline/tg-rcore-tutorial-task-manage)
+   Compiling tg-rcore-tutorial-task-manage v0.4.8 (/baseline/tg-rcore-tutorial-task-manage)
+   Compiling customizable-buddy v0.0.4
+   Compiling customizable-buddy v0.0.4
+   Compiling embedded-hal v0.2.7
+   Compiling embedded-hal v0.2.7
+   Compiling page-table v0.0.6
+   Compiling page-table v0.0.6
+   Compiling tg-rcore-tutorial-signal-defs v0.4.8 (/baseline/tg-rcore-tutorial-signal-defs)
+   Compiling tg-rcore-tutorial-sbi v0.4.9 (/baseline/tg-rcore-tutorial-sbi)
+   Compiling tg-rcore-tutorial-signal-defs v0.4.8 (/baseline/tg-rcore-tutorial-signal-defs)
+   Compiling tg-rcore-tutorial-sbi v0.4.9 (/baseline/tg-rcore-tutorial-sbi)
+   Compiling xmas-elf v0.8.0
+   Compiling xmas-elf v0.8.0
+   Compiling virtio-drivers v0.1.0
+   Compiling virtio-drivers v0.1.0
+   Compiling   Compiling tg-rcore-tutorial-kernel-alloc v0.4.9 (/baseline/tg-rcore-tutorial-kernel-alloc)
+ tg-rcore-tutorial-kernel-alloc v0.4.9 (/baseline/tg-rcore-tutorial-kernel-alloc)
+   Compiling spin v0.9.9
+   Compiling spin v0.9.9
+warning[E0133]: call to unsafe function `customizable_buddy::BuddyAllocator::<N, O, B>::transfer` is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:88:5
+   |
+88 |     heap_mut().transfer(ptr, region.len());
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:84:1
+   |
+84 | pub unsafe fn transfer(region: &'static mut [u8]) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+   = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning[E0133]: call to unsafe function `customizable_buddy::BuddyAllocator::<N, O, B>::transfer` is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:88:5
+   |
+88 |     heap_mut().transfer(ptr, region.len());
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:84:1
+   |
+84 | pub unsafe fn transfer(region: &'static mut [u8]) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+   = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning[E0133]: call to unsafe function `customizable_buddy::BuddyAllocator::<N, O, B>::deallocate_layout` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:136:9
+    |
+136 |         heap_mut().deallocate_layout(NonNull::new(ptr).unwrap(), layout)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:133:5
+    |
+133 |     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `customizable_buddy::BuddyAllocator::<N, O, B>::deallocate_layout` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:136:9
+    |
+136 |         heap_mut().deallocate_layout(NonNull::new(ptr).unwrap(), layout)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:133:5
+    |
+133 |     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+For more information about this error, try `rustc --explain E0133`.
+For more information about this error, try `rustc --explain E0133`.
+warning: `tg-rcore-tutorial-kernel-alloc` (lib) generated 2 warnings (run `cargo fix --lib -p tg-rcore-tutorial-kernel-alloc` to apply 2 suggestions)
+warning: `tg-rcore-tutorial-kernel-alloc` (lib) generated 2 warnings (run `cargo fix --lib -p tg-rcore-tutorial-kernel-alloc` to apply 2 suggestions)
+   Compiling tg-rcore-tutorial-kernel-context v0.4.8 (/baseline/tg-rcore-tutorial-kernel-context)
+   Compiling tg-rcore-tutorial-kernel-context v0.4.8 (/baseline/tg-rcore-tutorial-kernel-context)
+   Compiling tg-rcore-tutorial-console v0.4.8 (/baseline/tg-rcore-tutorial-console)
+   Compiling tg-rcore-tutorial-console v0.4.8 (/baseline/tg-rcore-tutorial-console)
+   Compiling tg-rcore-tutorial-easy-fs v0.4.8 (/baseline/tg-rcore-tutorial-easy-fs)
+   Compiling tg-rcore-tutorial-easy-fs v0.4.8 (/baseline/tg-rcore-tutorial-easy-fs)
+   Compiling tg-rcore-tutorial-kernel-vm v0.4.8 (/baseline/tg-rcore-tutorial-kernel-vm)
+   Compiling tg-rcore-tutorial-kernel-vm v0.4.8 (/baseline/tg-rcore-tutorial-kernel-vm)
+warning[E0133]: call to unsafe function `foreign::PortalText::copy_to` is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/multislot_portal.rs:51:9
+   |
+51 |         PORTAL_TEXT.copy_to(transit + sizeof!(Self));
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/multislot_portal.rs:45:5
+   |
+45 |     pub unsafe fn init_transit(transit: usize, slots: usize) -> &'static mut Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+   = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/multislot_portal.rs:54:24
+   |
+54 |         let ans = &mut *(transit as *mut Self);
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^ dereference of raw pointer
+   |
+   = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `foreign::PortalText::copy_to` is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/multislot_portal.rs:51:9
+   |
+51 |         PORTAL_TEXT.copy_to(transit + sizeof!(Self));
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/multislot_portal.rs:45:5
+   |
+45 |     pub unsafe fn init_transit(transit: usize, slots: usize) -> &'static mut Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+   = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/multislot_portal.rs:54:24
+   |
+54 |         let ans = &mut *(transit as *mut Self);
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^ dereference of raw pointer
+   |
+   = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:89:14
+   |
+89 |         &mut *((self.transit_address() + self.cache_offset(key.index())) as *mut _)
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ dereference of raw pointer
+   |
+   = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:86:5
+   |
+86 |     unsafe fn transit_cache(&mut self, key: impl SlotKey) -> &mut PortalCache {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `foreign::ForeignPortal::transit_entry` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:125:21
+    |
+125 |         let entry = portal.transit_entry();
+    |                     ^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:113:5
+    |
+113 |     pub unsafe fn execute(&mut self, portal: &mut impl ForeignPortal, key: impl SlotKey) -> usize {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `foreign::ForeignPortal::transit_cache` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:126:21
+    |
+126 |         let cache = portal.transit_cache(key);
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `LocalContext::execute` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:138:23
+    |
+138 |         let sstatus = self.context.execute();
+    |                       ^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:89:14
+   |
+89 |         &mut *((self.transit_address() + self.cache_offset(key.index())) as *mut _)
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ dereference of raw pointer
+   |
+   = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:86:5
+   |
+86 |     unsafe fn transit_cache(&mut self, key: impl SlotKey) -> &mut PortalCache {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `foreign::ForeignPortal::transit_entry` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:125:21
+    |
+125 |         let entry = portal.transit_entry();
+    |                     ^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:113:5
+    |
+113 |     pub unsafe fn execute(&mut self, portal: &mut impl ForeignPortal, key: impl SlotKey) -> usize {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `foreign::ForeignPortal::transit_cache` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:126:21
+    |
+126 |         let cache = portal.transit_cache(key);
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `LocalContext::execute` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:138:23
+    |
+138 |         let sstatus = self.context.execute();
+    |                       ^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::ptr::mut_ptr::<impl *mut T>::copy_from_nonoverlapping` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:231:9
+    |
+231 |         (address as *mut u16).copy_from_nonoverlapping(self.0.as_ptr(), self.0.len());
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:229:5
+    |
+229 |     pub unsafe fn copy_to(&self, address: usize) {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::ptr::mut_ptr::<impl *mut T>::copy_from_nonoverlapping` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:231:9
+    |
+231 |         (address as *mut u16).copy_from_nonoverlapping(self.0.as_ptr(), self.0.len());
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:229:5
+    |
+229 |     pub unsafe fn copy_to(&self, address: usize) {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: use of inline assembly is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/lib.rs:157:13
+    |
+157 | /             core::arch::asm!(
+158 | |                 "   csrrw {old_ss}, sscratch, {ctx}
+159 | |                     csrw  sepc    , {sepc}
+160 | |                     csrw  sstatus , {sstatus}
+...   |
+174 | |                 execute_naked = sym execute_naked,
+175 | |             );
+    | |_____________^ use of inline assembly
+    |
+    = note: inline assembly is entirely unchecked and can cause undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/lib.rs:146:5
+    |
+146 |     pub unsafe fn execute(&mut self) -> usize {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/lib.rs:178:13
+    |
+178 |             (*ctx_ptr).sepc = sepc;
+    |             ^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: use of inline assembly is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/lib.rs:157:13
+    |
+157 | /             core::arch::asm!(
+158 | |                 "   csrrw {old_ss}, sscratch, {ctx}
+159 | |                     csrw  sepc    , {sepc}
+160 | |                     csrw  sstatus , {sstatus}
+...   |
+174 | |                 execute_naked = sym execute_naked,
+175 | |             );
+    | |_____________^ use of inline assembly
+    |
+    = note: inline assembly is entirely unchecked and can cause undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/lib.rs:146:5
+    |
+146 |     pub unsafe fn execute(&mut self) -> usize {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/lib.rs:178:13
+    |
+178 |             (*ctx_ptr).sepc = sepc;
+    |             ^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+   Compiling tg-rcore-tutorial-signal v0.4.8 (/baseline/tg-rcore-tutorial-signal)
+   Compiling tg-rcore-tutorial-signal v0.4.8 (/baseline/tg-rcore-tutorial-signal)
+   Compiling tg-rcore-tutorial-sync v0.4.8 (/baseline/tg-rcore-tutorial-sync)
+   Compiling tg-rcore-tutorial-sync v0.4.8 (/baseline/tg-rcore-tutorial-sync)
+   Compiling tg-rcore-tutorial-signal-impl v0.4.8 (/baseline/tg-rcore-tutorial-signal-impl)
+   Compiling tg-rcore-tutorial-signal-impl v0.4.8 (/baseline/tg-rcore-tutorial-signal-impl)
+warningwarning: `tg-rcore-tutorial-kernel-context` (lib) generated 9 warnings (run `cargo fix --lib -p tg-rcore-tutorial-kernel-context` to apply 5 suggestions)
+: `tg-rcore-tutorial-kernel-context` (lib) generated 9 warnings (run `cargo fix --lib -p tg-rcore-tutorial-kernel-context` to apply 5 suggestions)
+   Compiling indexmap v2.14.2
+   Compiling indexmap v2.14.2
+   Compiling syn v3.0.10
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling toml_edit v0.22.27
+   Compiling toml_edit v0.22.27
+   Compiling toml v0.8.23
+   Compiling toml v0.8.23
+   Compiling tg-rcore-tutorial-ch8 v0.4.11 (/baseline/tg-rcore-tutorial-ch8)
+   Compiling tg-rcore-tutorial-ch8 v0.4.11 (/baseline/tg-rcore-tutorial-ch8)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.00s
+     Running `qemu-system-riscv64 -machine virt -nographic -bios none -drive file=target/riscv64gc-unknown-none-elf/debug/fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0 -kernel target/riscv64gc-unknown-none-elf/debug/tg-rcore-tutorial-ch8`
+     Running `qemu-system-riscv64 -machine virt -nographic -bios none -drive file=target/riscv64gc-unknown-none-elf/debug/fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0 -kernel target/riscv64gc-unknown-none-elf/debug/tg-rcore-tutorial-ch8`
+
+   ______                       __
+  / ____/___  ____  _________  / /__
+ / /   / __ \/ __ \/ ___/ __ \/ / _ \
+/ /
+   ______                       __
+  / ____/___  ____  _________  / /__
+ / /   / __ \/ __ \/ ___/ __ \/ / _ \
+/ /___/ /_/ / / / (__  ) /_/ / /  __/
+\____/\___/ /_/ / / / (__  ) /_/ / /  __/
+\____/\____/_/ /_/____/\____/_/\___/
+======____/_/ /_/____/\____/_/\___/
+====================================
+==============================
+[90m[TRACE] LOG TEST >> Hello, world![90m[TRACE] LOG TEST >> Hello, world![0m
+[32m[DEBUG[0m
+[32m[DEBUG] LOG TEST >> Hello, wor] LOG TEST >> Hello, world![0mld![0m
+
+[34m[ INFO] LOG TEST >> Hello, world![0m
+[93m[ WARN] LOG TEST >> Hello, world![0m
+[31m[ERROR] LOG TEST >> [34m[ INFO] LOG TEST >> Hello, world![0m
+[93m[ WARN] LOG TEST >> Hello, world![0m
+[31m[ERROR] LOG TEST >> Hello, world![0m
+
+Hello, world![0m
+
+[34m[ INFO] .text ----> 0x80200000..0x8026d000[0m[34m[ INFO] .text ----> 0x80200000..0x8026d000[0m
+
+[34m[ INFO] .rodata --> 0x8026d000..0x8028000[34m[ INFO] .rodata --> 0x8026d000..0x80280000[0[0m
+0m
+[34m[ INFO] .data ----> 0x80[34m[ INFO] .data ----> 0x802800280000..0x80280428[0m
+00..0x80280428[0m
+[34m[ INFO] .boot ----> 0x80281000..0x802a1000[0m
+[34m[ INFO] .boot ----> 0x80281000..0x802a1000[0m
+[34m[ INFO] (heap) ---> 0x802a1000..0x83200000[0m[34m[ INFO] (heap) ---> 0x802a1000..0x83200000[0m
+
+
+
+[34m[ INFO] MMIO range -> 0x10001000..0x10002000[0m
+[34m[ INFO] MMIO range -> 0x10001000..0x10002000[0m
+[34m[ INFO] device features: SEG_MAX | GEOME[34m[ INFO] device features: SEG_MAX | GEOMETRY | BLK_SIZE | SCTRY | BLK_SIZE | SCSI | FLUSH | TOPOLOGY | CONFIG_WCE | DISCARDSI | FLUSH | TOPOLOGY | CONFIG_WCE | DISCARD | WRITE_ZEROES | NO | WRITE_ZEROES | NOTIFY_ON_EMPTY | RINTIFY_ON_EMPTY | RING_INDIRECT_DESC | RING_EVENT_IDX[0mG_INDIRECT_DESC | RING_EVENT_IDX[0m
+
+[34m[ INFO] config: 0x10001100[0[34m[ INFO] config: 0x10001100[0m
+m
+[34m[ INFO] found a block device of size 6[34m[ INFO] found a block device of size 65536KB[0m
+5536KB[0m
+Usertests: Running 00hello_worldUsertests: Running 00hello_world
+
+Usertests: Running 05write_aUsertests: Running 05write_aHello, world from user mode progrHello, world from user mode program!am!
+
+
+
+Usertests: Running 06write_bUsertests: Running 06write_bAA
+
+AAAAUsertests: Running 07write_cUsertests: Running 07write_cAABB
+
+AABBAABBUsertests: Running 08power_3Usertests: Running 08power_3AABBCC
+
+AABBCCAABBCCUsertests: Running 09power_5Usertests: Running 09power_5AABBCCpower_3 [10000/200000]power_3 [10000/200000]
+
+ [1/5] [1/5]BCBC
+
+
+
+BBCCpower_3 [20000/200000]power_3 [20000/200000]Usertests: Running 10power_7Usertests: Running 10power_7BBCC
+
+power_5 [10000/1power_5 [10000/140000]40000]
+
+AA [1/2] [1/2]CCpower_3 [30000/200000]power_3 [30000/200000]
+
+AA
+
+CC
+
+powpower_5 [20er_5 [20000/1000/140000]40000]Usertests: Running fork_exitUsertests: Running fork_exitAACCpower_3 [40000/200000]power_3 [40000/200000]
+
+power_7 [10000/160000]power_7 [10000/160000]
+
+AABB [1/3] [1/3]
+
+power_5 [30000/140000]power_5 [30000/140000]
+
+AABB
+
+power_3 [50000/200000]power_3 [50000/200000]
+
+power_7 [20000/160000]power_7 [20000/160000]Usertests: Running forktest_simpleUsertests: Running forktest_simpleAABB
+
+power_5 [4power_5 [400000/140000]000/140000]
+
+I am the I am the parent. Forking the chilparent. Forking the childd......
+
+AABBCCpower_3 [60000/200000]power_3 [60000/200000]
+
+power_7 [30000/16power_7 [30000/160000000]0]
+
+AABBCC
+
+power_5 [50000/140000]power_5 [50000/140000]
+
+Usertests: Running 12forktestUsertests: Running 12forktestAABBCCpower_3 [70000/200000]power_3 [70000/200000]
+
+power_7 [40000/160000]power_7 [40000/160000]I am the child.I am the child.I am parent, fork a child I am parent, fork a child ppid 20id 20
+
+AABBCC
+
+power_5 [600power_5 [60000/140000]00/140000]
+
+
+
+
+
+sys_wait without child procsys_wait without child process test passeess test passed!d! [2/5] [2/5]BBCCpower_3 [80000/20000power_3 [80000/200000]0]
+
+power_7 [50000/160000]power_7 [50000/160000]I am the parent, waiting now..I am the parent, waiting now..
+
+Usertests: Running filetest_simpleUsertests: Running filetest_simple
+
+BBCC
+
+power_5 [70000/140000]power_5 [70000/140000]
+
+
+
+
+
+BBCCpower_3 [power_3 [90000/200000]90000/200000]
+
+power_7 [60000/power_7 [60000/160000]160000]parent start, pidparent start, pid = 19! = 19!I am child 0I am child 0forked child pid = 24forked child pid = 24AA [2/2] [2/2]CC
+
+power_5 [80000/14000power_5 [80000/140000]0]
+
+
+
+
+
+
+
+Usertests: Running cat_fileaUsertests: Running cat_fileaA
+A
+CCpower_3 [100000/200000]power_3 [100000/200000]
+
+power_7 [70000/160000]power_7 [70000/160000]
+
+AACC
+
+power_5 [90000/power_5 [90000/140000]140000]
+
+hello child process!hello child process!ready waiting onready waiting on parent process! parent process!I am child 1I am child 1forked child pid = 28forked child pid = 28AATest write B OK!Test write B OK! [2/3] [2/3]power_3 [110000/200000]power_3 [110000/200000]
+
+power_7 [80000/16000power_7 [80000/160000]0]
+
+
+
+
+
+
+
+Usertests: Running pipetestUsertests: Running pipetestAA
+
+
+
+
+
+power_5 [1000power_5 [100000/140000]00/140000]
+
+
+
+AApower_3 [120000/200000]power_3 [120000/200000]
+
+power_7 [90000/1power_7 [90000/160000]60000]child process pid child process pid = 27, exit code = 10= 27, exit code = 1000I am child 2I am child 2forked child pid = 31forked child pid = 31AACC
+
+power_5 [110000/14000power_5 [110000/140000]0]
+
+
+
+
+
+
+
+Hello, world!Hello, world!Usertests: Running mpsc_semUsertests: Running mpsc_semAACCpower_3 [130000/200000]power_3 [130000/200000]
+
+power_7 [100000/160000]power_7 [100000/160000]file_test passed!file_test passed!
+
+
+
+AACC
+
+power_5 [120000/140000]power_5 [120000/140000]
+
+waitpid 20 ok.waitpid 20 ok.I am child 3I am child 3forked child pid = 34forked child pid = 34
+
+AACCpower_3 [140000/200000]power_3 [140000/200000]
+
+power_7 [110000/160000]power_7 [110000/160000]
+
+
+
+
+
+Usertests: Running phil_din_mutexUsertests: Running phil_din_mutex [3/5] [3/5]CC
+
+power_5 [130000/140000power_5 [130000/140000]]
+
+exit pass.exit pass.
+
+
+
+CCpower_3 [150000/20power_3 [150000/2000000000]]
+
+power_7 [120000/160000]power_7 [120000/160000]
+
+I am child 4I am child 4forked child pid = 38forked child pid = 38CC
+
+power_5 [140000/140000]power_5 [140000/140000]
+
+
+
+
+
+Usertests: Running race_adder_mutex_blockingUsertests: Running race_adder_mutex_blockingAACCpower_3 [160000/200000]power_3 [160000/200000]
+
+power_7 [130000/160000]power_7 [130000/160000]Here comes 5 philosophers!
+Here comes 5 philosophers!
+ACAC
+
+5^140000 = 386471875(MOD5^140000 = 386471875(MOD 998244353) 998244353)
+
+I am child 5I am child 5forked childforked child pid = 41 pid = 41
+
+AACCpower_3 [170000/200000]power_3 [170000/200000]
+
+power_7 [140000/16000power_7 [140000/160000]0]
+
+
+
+Read OK, child process exited!Read OK, child process exited!Usertests: Running sync_semUsertests: Running sync_semAA [3/3] [3/3]
+
+Test power_5 OK!Test power_5 OK!
+
+
+
+
+
+AA
+
+power_3 [180000/2power_3 [180000/200000]00000]
+
+power_7 [15000power_7 [150000/160000]0/160000]I am child 6I am child 6forked child pid = 44forked child pid = 44A
+A
+
+
+
+
+
+
+Usertests: Running test_condvarUsertests: Running test_condvarAATest write C OK!Test write C OK!power_3 [190000/power_3 [190000/200000]200000]power_7 [160000/160000]power_7 [160000/160000]pipetest passepipetest passed!d!
+
+AA
+
+
+
+
+
+I am child 7I am child 7forked child pidforked child pid  == 47 47
+
+AApower_3 [200000/200000]power_3 [200000/200000]7^160000 = 667897727(MOD 99827^160000 = 667897727(MOD 998244353)44353)
+
+
+
+0 0 Usertests: Running threadsUsertests: Running threadsAA
+
+
+
+Second want to continue,but need to wait firstSecond want to continue,but need to wait first
+
+ [4/5] [4/5]3^200000 = 871008973(MO3^200000 = 871008973(MOD 998244353)D 998244353)Test power_7 OK!Test power_7 OK!I am child 8I am child 8forked child pid = 50forked child pid = 50First work and wakeup SecondFirst work and wakeup Second
+
+
+
+
+
+
+
+
+
+
+
+
+
+Usertests: Running threads_argUsertests: Running threads_argTest power_3 OK!Test power_3 OK!
+A
+A
+
+I am child 9I am child 9forked chilforked child d pid = 53pid = 53Second can work nowSecond can work nowSecond want to continue,but need to wait A=1Second want to continue,but need to wait A=1aaAA
+
+
+
+1 1
+
+First work, ChaFirst work, Change A --> 1 and wakeup Secondnge A --> 1 and wakeup Second
+
+aabbAA
+
+aabbccv :[76, 78, 81]v :[76, 78, 81][32mUsertests: Test 00hello_world in Process 3 exit[32mUsertests: Test 00hello_world in Process 3 exited with codeed with codeAAI am child I am child 1100forkeforked child pid = 56d child pid = 56Second: A is 0aSecond: A is 0abbcc
+
+aa 0[0m 0[0mAA
+
+
+
+sync_sem passed!sync_sem passed!
+
+aabcbccreate tid: 4create tid: 4aabb
+
+AA
+
+aabbcc
+
+aabbccAAI am child 11forked chI am child 11forked child pid = 57ild pid = 572 2 ababccabcabcAA
+
+
+
+abcabcbbcreate tid: 4 endcreate tid: 4 endaabbccAAaabbccbb
+
+aabbccAAI am child 12I am child 12forked child pid = 58forked child pid = 58A is 1, Second can worA is 1, Second can work nowk nowaabbccbbcreate tid: 5create tid: 5aabbcc [5/5] [5/5]
+
+
+
+
+
+aabbcbcb
+
+aabbcc
+
+3 3 aabbccbbaabbccI am child 13I am child 13forked child pid =forked child pid = 59 59test_condvar passed!test_condvar passed!aabcbcbbbbcreate tid: 5 endcreate tid: 5 endaabbccTest write A OK!Test write A OK!
+
+
+
+
+a
+abbccbbbb
+
+aabbcc
+
+aabbccbbbbcreate tid: 6create tid: 6aabbccI am child 14I am child 14forked child pid = 60forked child pid = 60aabbccbbbb
+
+aabbcc
+
+
+
+0 0 aabbccbbbbaabbcc[32mUserte[32mUsertests: Test 05write_a ists: Test 05write_a in Process 5 exitn Process 5 exited with code 0[ed with code 0[aabbccbbbbbbcreate tid: 6 endcreate tid: 6 endaabbcc0m0mI am child 15I am child 15forked child pid = 61forked child pid = 61aabbccbbbbbb
+
+aabbcc
+
+
+
+
+
+aabbccbbbbbcreate tid: 7abcbcreate tid: 7abcaabbccbbbbbb
+
+ababcc[32mUsertests: Te[32mUsertests: Test 06write_b in Process 7 exitedst 06write_b in Process 7 exited wi with code 0[th code 0[I am child 16I am child 16forked child pid = 62forked child pid = 621 1 aabbccbbbbbbaabbcc0m0m
+
+
+
+aabcbcbbbbbbbbcreate tid: 7 endcreate tid: 7 endaabbcc
+
+aabbccbbbbbbbb
+
+aabbccI am child 17I am child 17forked child pidforked child pid = 63 = 63aabbccbbbbbbbbcreate tid: 8create tid: 8aabbcc[32mUsertests: Test 07wr[32mUsertests: Test 07writitee_c in Proc_c in Proceess 9 exss 9 exited with code 0[ited with code 0[
+
+
+
+aabbccbbbbbbbb
+
+aabbcc0m0m2 2 aabbccbbbbbbbbaabbcc
+
+I am child 18I am child 18forked forked child pid = 64child pid = 64aabbccbbbbbbbbbbcreate tid: 8 endcreate tid: 8 endaabbcc
+
+
+
+aabbccbbbbbbbbbb
+
+aabbcc[32mUsertests: Tes[32mUsertests: Test 08power_3 in Process 11 exited with ct 08power_3 in Process 11 exited with code 0ode 0aabbccbbbbbbbbbbcrcreaeate endte endaabbcc[0m[0mI am child 19I am child 19forked child pid = 6forked child pid = 655aabbccbbbbbbbbbb
+
+aabbcc
+
+
+
+
+
+3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc[32mUsertests: Test 09power_5 i[32mUsertests: Test 09power_5 in Pn Prrooccess 13 exited with cess 13 exited with code 0ode 0I am child 20I am child 20forked child pid = forked child pid = 6666aabbcbcbbbbbbbbbaabbcc[0m[0m
+
+
+
+aabbccbbbbbbbbbbaabbcc
+
+aabbccbbbbbbbbbbaabbccI am child 21forked child pid = 67I am child 21forked child pid = 670 0 abcbbabcbbbbbbbbaabbcc[32mUsertests: Tes[32mUsertests: Test 10power_7 in Process 15 exit 10power_7 in Process 15 exited with code ted with code 00
+
+
+
+aabbccbbbbbbbbbbaabbcc[0m[0maabbccbbbbbbbbbbaabbcc
+
+I am child 22I am child 22forked childforked child pid = 68 pid = 68aabbccbbbbbbbbbbaabbcc
+
+
+
+aabbccbbbbbbbbbbaabbcc[32mUsertests: Test fork_exit in Process 17 exited with code 0[32mUsertests: Test fork_exit in Process 17 exited with code 01 1 aabbccbbbbbbbbbbaabbcc[0m[0mI am child 23I am child 23forked child pid = 69forked child pid = 69aabbccbbbbbbbbbbaabbcc
+
+
+
+
+
+aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc[32mUsertests:[32mUsertests: Test forktest_simple Test forktest_simple i in Prn Proocess 19 exited with ccess 19 exited with cI am child 24I am child 24forked child pid = 70forked child pid = 70aabbccbbbbbbbbbbaabbccode 0[0mode 0[0m
+
+
+
+2 2 aabbccbbbbbbbbbbaabbcc
+
+ababccbbbbbbbbbbaabbccI am child 25forked child pid = 71I am child 25forked child pid = 71aabbccbbbbbbbbbbaabbcc
+
+
+
+aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccI am child 26I am child 26forked child pid = 72forked child pid = 723 3 aabbccbbbbbbbbbbaabbcc
+
+
+
+aabbccbbbbbbbbbbaabbccabcbabcbbbbbbbbbaabbccI am child 27I am child 27forked child pid = 73forked child pid = 73aabbccbbbbbbbbbbaabbcc
+
+
+
+aabcbcbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccI am child 28I am child 28forked child pid = 74forked child pid = 74aabbccbbbbbbbbbbaabbcc
+
+
+
+aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccI am child 29I am child 29forked child pid = 75forked child pid = 75aabbccbbbbbbbbbbaabbcc
+
+
+
+1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccabcbabcbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbabbabccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbcbcbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccforktest pass.forktest pass.aabbccbbbbbbbbbbaabbcc
+
+aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbcc[32mUsertests: T[32mUsertests: Test 12forktest in Process 22 eest 12forktest in Process 22 exxiited wited with code 0th code 0aabbccbbbbbbbbbbaabbcc[0m[0maabbccbbbbbbbbbbaabbcc
+
+aabbccbbbbbbbbbbaabcbcaabbccbbbbbbbbbbaabbcc[32mUserte[32mUsertests: Test filetest_simple ists: Test filetest_simple in Pn Processrocess  2255  eexxited ited wwiith cth c1 1 aabbcbcbbbbbbbbbaabbccode 0[0mode 0[0maabbccbbbbbbbbbbaabbcc
+
+aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc[32mUsertests: Test cat_filea in[32mUsertests: Test cat_filea in P Prrococess 29 exited withess 29 exited with code 0 code 0aabbccbbbbbbbbbbaabbcc[0m[0m2 2 aabbccbbbbbbbbbbaabbcc
+
+aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc[32mUsertests: Test pipe[32mUsertests: Test pipetest test in in PrProocesscess  332 exit2 exited with code ed with code 0[0[aabbccbbbbbbbbbbaabbcc0m0maabbccbbbbbbbbbbaabbcc
+
+3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabcbcaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbcbcbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccababccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabcbcbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbcbcbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbabbabcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccababccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabcbcbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbabcbabcaabbccbbbbbbbbbbaabbccaabbcbbbbbabccbbbbbabcaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbcbbbbcbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbabcabcaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbabcabcaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabcbcbbbbbbbbbbaabbccaabbccbbbbbbbbbbababccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc00  aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbababccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabcbcaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabcbcbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabcbbbbcbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbabcabcaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabcbcbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbabbabccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbababccaabbccbbbbbbbbbababbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabcbcaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbcbcbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbabcabc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabcbcaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabcbc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccababccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabcbcaabbccbbbbbbbbbbaabbcc2 2 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc3 3 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc0 0 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcc1 1 aabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbccaabbccbbbbbbbbbbaabbcctime cost = 11422time cost = 11422aabbccbbbbbbbbbbaabbcc
+
+aabbccbbbbbbbbbbaabbcc2 2 '-' -> THINKING; 'x' -> EATING; ' ' ->'-' -> THINKING; 'x' -> EATING; ' ' -> WAITING  WAITING aabbccbbbbbbbbbbaabbcc
+
+aabbccbbbbbbbbbbaabbcc#0:#0:aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbabcbabc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  ababccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabcbcbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc00    aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabcbcbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabcbcbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabcbc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc0 0 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc1 1 --abcbbabcbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc2 2 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc3 3 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabcbbbbcbbbbbbbaabbcc0 0 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc1 -1 -aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabcbcbbbbbbbbbbaabbcc2 2 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc3 3 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc0 0 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc1 1 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc2 2 --aabbccbbbbbbbbbbaabbcc--aabbcbcbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc3 3 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc0 0 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbabcbbabc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc1 1 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbababcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc2 2 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc3 3 --aabbccbbbbbbbbbbaabbcc--aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   abcbabcbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbabbabbcc0 0   aabbccbbbbbbbbbabcbabc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  ababcbcbbbbbbabc bbbabc aabcbbbbbabcbcbbbbbabc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   abcbbbabcbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabcbc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabcbc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  ababccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabcbc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 xabcb3 xabcbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc0 0 xxaabcbcbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc1 1 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabcbcbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxabcabcbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 3 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc0 0 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc1 1 xxaabcbcbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 3 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc0 0 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc1 1 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbcbcbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 3 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc0 0 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabcbcbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc1 1 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbababccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 3 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbababccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc0 0 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabcbcbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc1 1 xxababccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxababccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 3 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc0 0 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc1 1 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 3 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc0 0 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbcbcbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc1 1 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 3 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc0 0 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxababccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbababbcc1 1 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 3 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbababcc0 0 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbababccxxaabbccbbbbbbbbbbaabbcc1 1 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc2 2 xxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbccxxaabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1   aabbccbbbbbbbbbbaabcbc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbcbcbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc1 1  a abbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc2 2   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc3 3   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc0 0   aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  aabbccbbbbbbbbbbaabbcc  bbccbbbbbbbbbbaabbcc1 1   ccbbbbbbbbbbaabbcc  bbbbbbbbbbthread#76 exited withthread#76 exited with cod code 1e 1aabbcc  bbbbbbbbbb
+
+bbcc  bbbbbbbbbbccthread#85 exited with cthread#85 exited with codeode 1 1  bbbbbbbbbbthread#78 exited witthread#78 exited with code 2h code 2
+
+2 2   bbbbbbbbbb
+
+  bbbbbbbbthread#87 exited with codthread#87 exited with code 2e 2  bbbbbbbbthread#81 exited witthread#81 exited with code 3h code 3
+
+  bbbbbbbb
+
+  bbbbbbbbthread#89 exited thread#89 exited with code 3with code 33 3   bbbbbbbbthread#93 exited with code 2thread#93 exited with code 2
+
+  bbbbbb
+
+main thread exited.main thread exited.  bbbbbb
+
+  bbbbbbthread#97 exited with code 2thread#97 exited with code 2threads with arthreads with arg test passed!g test passed!  bbbbbb
+
+
+
+0 0   bbbbbb  bbbb  bbbb  bbbbtthread#99 hread#99 exited with code exited with code 22  bbbb
+
+1 1   bbbb  bb  bb  bbthread#102 exited withread#102 exited with th code 2code 2  bb
+
+22    bb      thread#105 exited with code 2thread#105 exited with code 2
+
+3 3   main thread exited.main thread exited.
+
+  threads test passed!threads test passed!
+
+  0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1       xxxx2 2 xxxxxxxxxx3 3 xxxxxxxxxx0 0 xxxxxxxxxx1 1 xxxxxxxxxx2 2 xxxxxxxxxx3 3 xxxxxxxxxx0 0 xxxxxxxxxx1 1 xxxxxxxxxx2 2 xxxxxxxxxx3 3 xxxxxxxxxx0 0 xxxxxxxxxx1 1 xxxxxxxxxx2 2 xxxxxx----3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 --        0 0 xxxxxxxxxx1 1 xx------  2 2     xxxxxx3 3 xxxx      0 0           1 1           2 2           3 3
+
+#1:#1:      0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0         --1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 ----------2 2 ----------3 3 ----------0 0 ----------1 1 --------  2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3           0 0           1 1           2 2           3 3
+
+      mpsc_sem passed!mpsc_sem passed!
+
+      [32mUsertests: Test mpsc[32mUsertests: Test mpsc_sem in Process 36 exited with code 0_sem in Process 36 exited with code 0[[  0m0m
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  ----------------------------------------------------------------------------------------------------------------------------------                                                                              xxxxxxxxxxxxxx  --------------------xxxx------    xxxxxxxxxxxx
+
+#2:#2:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                                                                                                                                                                                                                                                                                                                                                                                                                                    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                                                                                                                                                                                                                                                                                                                                                                                                                    --------------------------------------------                                                    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  --------              xxxxxxxxxxxx  ------------------------                  xxxxxxxx
+
+#3:#3:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx------------------------------------------------------------------------------------------------------------------------------------------------------------              xxxxxxxxxx------------------xxxxxxxxxxxx------xxxxxxxxxxxxxxxxxxxx
+
+#4:#4:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                                                                                                                                                                                                                                                                                                                                                                                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                                            ----------------------------------------------------                                                                                                                                                            xxxxxxxxxxxx  ----            xxxxxxxxxxxx--------------xxxx
+
+#0:#0:                                                                                                                                                                        ----------------------------------------------------------------------------------------------------------------------------------------------------------------                                                                                                                                                                                                                                                                                                          xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                                                                                                                                                                                                                                                                                                                                                                                                                --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                                                                                                                                                                                xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx--------------------------------------------------------------------------------------        xxxxxxxxxxxx------      xxxxxxxxxx
+
+philosopherphilosopher dining problem with mutex test passed! dining problem with mutex test passed!
+
+[32mUsertests: Test phil_din_mut[32mUsertests: Test phil_din_mutex in Procesex in Process 39s 39 exited with  exited with ccoode 0[0mde 0[0m
+
+time cost is 13132mstime cost is 13132ms
+
+race adder using spin mutex test passed!race adder using spin mutex test passed!
+
+[32[32mUsmUserertests: Test race_adtests: Test race_adderder_mu_mutex_blockitex_blocking in Proceng in Processs 42 es 42 exixited with code 0[0ted with code 0[0mm
+
+[32mUsertests: Tes[32mUsertests: Testt sync_sem in Proces sync_sem in Process 4s 455  exiexited with coted with code 0[de 0[0m0m
+
+[32mUsertests: Test[32mUsertests: Test test_condvar in P test_condvar in Prroocess 48 exitcess 48 exited with codeed with code  0[0m0[0m
+
+[32mUsert[32mUsertests: Test threests: Test threads in Proceads in Process 51 exited with code 0[0ss 51 exited with code 0[0mm
+
+[32mUsertests: Test threa[32mUsertests: Test threads_arg in Proceds_arg in Process 54 exited with css 54 exited with code ode 0[0m0[0m
+
+Basic usertests passeBasic usertests passed!d!
+
+no taskno task
+
+========== Testing ch8 base ==========
+Expected patterns: 20, Not expected: 2
+
+[PASS] found <Hello, world from user mode program!>
+[PASS] found <Test power_3 OK!>
+[PASS] found <Test power_5 OK!>
+[PASS] found <Test power_7 OK!>
+[PASS] found <Test write A OK!>
+[PASS] found <Test write B OK!>
+[PASS] found <Test write C OK!>
+[PASS] found <exit pass.>
+[PASS] found <hello child process!>
+[PASS] found <child process pid = (\d+), exit code = (\d+)>
+[PASS] found <forktest pass.>
+[PASS] found <file_test passed!>
+[PASS] found <pipetest passed!>
+[PASS] found <mpsc_sem passed!>
+[PASS] found <philosopher dining problem with mutex test passed!>
+[PASS] found <race adder using spin mutex test passed!>
+[PASS] found <sync_sem passed!>
+[PASS] found <test_condvar passed!>
+[PASS] found <threads with arg test passed!>
+[PASS] found <threads test passed!>
+[PASS] not found <FAIL: T.T>
+[PASS] not found <Test sbrk failed!>
+
+Test PASSED: 22/22
+
+[0;33m────────── 测试结果 ──────────[0m
+[0;32m✓ ch8 基础测试通过[0m
+     Removed 1301 files, 304.6MiB total

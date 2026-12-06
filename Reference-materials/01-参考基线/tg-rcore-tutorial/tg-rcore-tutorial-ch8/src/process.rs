@@ -70,6 +70,9 @@ impl Thread {
 /// 管理地址空间、文件描述符、同步原语、信号等共享资源。
 /// 一个进程可以包含多个线程。
 pub struct Process {
+    pub(crate) detect_deadlocks: bool,
+    pub(crate) mutex_resources: crate::deadlock::Resources,
+    pub(crate) semaphore_resources: crate::deadlock::Resources,
     /// 进程 ID
     pub pid: ProcId,
     /// 地址空间（所有线程共享）
@@ -93,6 +96,12 @@ impl Process {
     pub fn exec(&mut self, elf: ElfFile) {
         let (proc, thread) = Process::from_elf(elf).unwrap();
         self.address_space = proc.address_space;
+        self.mutex_list.clear();
+        self.semaphore_list.clear();
+        self.condvar_list.clear();
+        self.detect_deadlocks = false;
+        self.mutex_resources = Default::default();
+        self.semaphore_resources = Default::default();
         let processor: *mut ProcessorInner = PROCESSOR.get_mut() as *mut ProcessorInner;
         unsafe {
             let pthreads = (*processor).get_thread(self.pid).unwrap();
@@ -132,6 +141,9 @@ impl Process {
                 signal: self.signal.from_fork(),
                 // 子进程的同步原语列表初始为空
                 semaphore_list: Vec::new(),
+                detect_deadlocks: false,
+                mutex_resources: Default::default(),
+                semaphore_resources: Default::default(),
                 mutex_list: Vec::new(),
                 condvar_list: Vec::new(),
             },
@@ -204,6 +216,9 @@ impl Process {
                 ],
                 signal: Box::new(SignalImpl::new()),
                 semaphore_list: Vec::new(),
+                detect_deadlocks: false,
+                mutex_resources: Default::default(),
+                semaphore_resources: Default::default(),
                 mutex_list: Vec::new(),
                 condvar_list: Vec::new(),
             },

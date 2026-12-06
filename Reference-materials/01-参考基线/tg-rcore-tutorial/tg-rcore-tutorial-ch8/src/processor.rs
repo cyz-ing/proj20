@@ -49,6 +49,25 @@ impl Processor {
 /// 全局处理器实例
 pub static PROCESSOR: Processor = Processor::new();
 
+pub(crate) fn finish_current(processor: &mut ProcessorInner, code: isize) {
+    let tid = processor.current().unwrap().tid;
+    let process = processor.get_current_proc().unwrap();
+    let mut waking = VecDeque::new();
+    for (id, mutex) in process.mutex_list.iter().enumerate() {
+        if process.mutex_resources.owns(tid, id) {
+            let next = mutex.as_ref().unwrap().unlock();
+            process.mutex_resources.release(tid, id, next);
+            waking.extend(next);
+        }
+    }
+    process.mutex_resources.forget(tid);
+    process.semaphore_resources.forget(tid);
+    for thread in waking {
+        processor.re_enque(thread);
+    }
+    processor.make_current_exited(code);
+}
+
 /// 线程管理器
 ///
 /// 维护所有线程实体和就绪队列。

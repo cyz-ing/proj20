@@ -1,0 +1,2 @@
+verify.sh text eol=lf
+verify-base.sh text eol=lf
