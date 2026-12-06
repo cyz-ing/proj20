@@ -1,0 +1,36 @@
+warning: `package.homepage` is redundant with `package.repository`
+  --> /baseline/Cargo.toml:11:12
+   |
+10 | repository = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |              -----------------------------------------------
+11 | homepage = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `tg-rcore-tutorial` (manifest) generated 1 warning
+    Updating crates.io index
+     Locking 6 packages to highest Rust 1.100.1 compatible versions
+      Adding spin v0.9.9 (available: v0.12.3)
+ Downloading crates ...
+  Downloaded cfg-if v1.0.5
+  Downloaded static_assertions v1.1.0
+  Downloaded scopeguard v1.2.0
+  Downloaded spin v0.9.9
+  Downloaded page-table v0.0.6
+  Downloaded lock_api v0.4.14
+   Compiling scopeguard v1.2.0
+   Compiling cfg-if v1.0.5
+   Compiling static_assertions v1.1.0
+   Compiling page-table v0.0.6
+   Compiling lock_api v0.4.14
+   Compiling spin v0.9.9
+   Compiling tg-rcore-tutorial-kernel-vm v0.4.8 (/baseline/tg-rcore-tutorial-kernel-vm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.16s
+     Running tests/vm_pages.rs (tg-rcore-tutorial-kernel-vm/target/debug/build/tg-rcore-tutorial-kernel-vm/490840d07a8b6ebd/out/vm_pages-490840d07a8b6ebd)
+
+running 2 tests
+test rolls_back_when_allocating_a_lower_level_table_fails ... ok
+test releases_leaf_frames_and_empty_page_tables ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

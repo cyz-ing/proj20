@@ -1,0 +1,29 @@
+warning: `package.homepage` is redundant with `package.repository`
+  --> /baseline/Cargo.toml:11:12
+   |
+10 | repository = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |              -----------------------------------------------
+11 | homepage = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `tg-rcore-tutorial` (manifest) generated 1 warning
+    Updating crates.io index
+     Locking 4 packages to highest Rust 1.100.1 compatible versions
+      Adding bitflags v1.3.2 (available: v2.13.2)
+      Adding spin v0.9.9 (available: v0.12.3)
+ Downloading crates ...
+  Downloaded bitflags v1.3.2
+   Compiling scopeguard v1.2.0
+   Compiling bitflags v1.3.2
+   Compiling lock_api v0.4.14
+   Compiling spin v0.9.9
+   Compiling tg-rcore-tutorial-easy-fs v0.4.8 (/baseline/tg-rcore-tutorial-easy-fs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.18s
+     Running tests/hard_links.rs (tg-rcore-tutorial-easy-fs/target/debug/build/tg-rcore-tutorial-easy-fs/b6e6a39e99876972/out/hard_links-b6e6a39e99876972)
+
+running 1 test
+test aliases_keep_unlinked_data_alive_and_reclaim_inode_and_blocks_on_close ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
