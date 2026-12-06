@@ -1,0 +1,36 @@
+warning: `package.homepage` is redundant with `package.repository`
+  --> /baseline/Cargo.toml:11:12
+   |
+10 | repository = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |              -----------------------------------------------
+11 | homepage = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `tg-rcore-tutorial` (manifest) generated 1 warning
+   Compiling tg-rcore-tutorial-task-manage v0.4.8 (/baseline/tg-rcore-tutorial-task-manage)
+warning: constant `DEADLOCK` is never used
+ --> tests/../../tg-rcore-tutorial-ch8/src/deadlock.rs:7:18
+  |
+7 | pub(crate) const DEADLOCK: isize = -0xdead;
+  |                  ^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `BLOCKED` is never used
+ --> tests/../../tg-rcore-tutorial-ch8/src/deadlock.rs:8:18
+  |
+8 | pub(crate) const BLOCKED: isize = isize::MIN;
+  |                  ^^^^^^^
+
+warning: `tg-rcore-tutorial-task-manage` (test "detection_tests") generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running tests/detection_tests.rs (tg-rcore-tutorial-task-manage/target/debug/build/tg-rcore-tutorial-task-manage/1befa6f8864b1971/out/detection_tests-1befa6f8864b1971)
+
+running 3 tests
+test accepts_signals_created_by_a_thread_without_a_permit ... ok
+test reduces_multiple_units_through_a_runnable_holder ... ok
+test rejects_cycle_without_changing_the_waiting_queue ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
