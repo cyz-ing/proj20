@@ -1,7 +1,7 @@
 #![no_std]
 #![no_main]
 
-//! ch4 用户态俄罗斯方块（第 1 批 + 加宽显示 + W 旋转）。
+//! ch4 用户态俄罗斯方块（第 3 批）：速度递增、游戏结束、R 重开、Q 退出。
 //! 规则实现见 ../../../tetris/src/logic.rs，与宿主机单元测试共用。
 
 extern crate alloc;
@@ -25,8 +25,8 @@ fn occupied(board: &Board, f: &Falling, x: usize, y: usize) -> bool {
     board[y][x] != 0
 }
 
-fn draw(board: &Board, f: &Falling, score: u32, lines: u32) {
-    let mut s = String::with_capacity(2200);
+fn draw(board: &Board, f: &Falling, score: u32, lines: u32, level: u32, over: bool) {
+    let mut s = String::with_capacity(1500);
     let _ = write!(s, "\x1b[H+");
     for _ in 0..WIDTH {
         let _ = write!(s, "--");
@@ -46,12 +46,17 @@ fn draw(board: &Board, f: &Falling, score: u32, lines: u32) {
     let _ = write!(s, "+\r\n");
     let _ = write!(
         s,
-        "score={:<5} lines={:<4} drop={}ms\r\n",
+        "score={:<5} lines={:<4} level={:<3} drop={}ms\r\n",
         score,
         lines,
+        level,
         fall_interval(lines)
     );
-    let _ = write!(s, "[A]left [D]right [W]rotate [S]down [Q]quit\r\n");
+    if over {
+        let _ = write!(s, "*** GAME OVER ***  [R]restart [Q]quit\r\n");
+    } else {
+        let _ = write!(s, "[A]left [D]right [W]rotate [S]down [R]restart [Q]quit\r\n");
+    }
     write(1, s.as_bytes());
 }
 
@@ -75,15 +80,32 @@ extern "C" fn main() -> i32 {
     let mut piece = new_piece(piece_index);
     let mut score: u32 = 0;
     let mut lines: u32 = 0;
+    let mut level: u32 = 1;
+    let mut over = false;
     let mut next_drop = get_time() as u64 + fall_interval(lines) as u64;
 
     write(1, b"\x1b[2J\x1b[?25l");
-    draw(&board, &piece, score, lines);
+    draw(&board, &piece, score, lines, level, over);
 
     loop {
         let mut buf = [0u8; 1];
         while read(0, &mut buf) == 1 {
             match buf[0] {
+                b'q' | b'Q' => {
+                    write(1, b"\x1b[2J\x1b[H\x1b[?25h");
+                    return 0;
+                }
+                b'r' | b'R' => {
+                    board = empty_board();
+                    score = 0;
+                    lines = 0;
+                    level = 1;
+                    over = false;
+                    piece_index = 0;
+                    piece = new_piece(piece_index);
+                    next_drop = get_time() as u64 + fall_interval(lines) as u64;
+                }
+                _ if over => {}
                 b'a' | b'A' => {
                     try_shift(&board, &mut piece, -1, 0);
                 }
@@ -98,28 +120,34 @@ extern "C" fn main() -> i32 {
                         let (sc, ln) = lock_and_next(&mut board, &piece, &mut piece_index);
                         score += sc;
                         lines += ln;
+                        level = 1 + lines / 10;
                         piece = new_piece(piece_index);
+                        if !can_place(&board, &piece) {
+                            over = true;
+                        }
                     }
-                }
-                b'q' | b'Q' => {
-                    write(1, b"\x1b[2J\x1b[H\x1b[?25h");
-                    return 0;
                 }
                 _ => {}
             }
-            draw(&board, &piece, score, lines);
+            draw(&board, &piece, score, lines, level, over);
         }
 
-        let now = get_time() as u64;
-        if now >= next_drop {
-            if !try_shift(&board, &mut piece, 0, 1) {
-                let (sc, ln) = lock_and_next(&mut board, &piece, &mut piece_index);
-                score += sc;
-                lines += ln;
-                piece = new_piece(piece_index);
+        if !over {
+            let now = get_time() as u64;
+            if now >= next_drop {
+                if !try_shift(&board, &mut piece, 0, 1) {
+                    let (sc, ln) = lock_and_next(&mut board, &piece, &mut piece_index);
+                    score += sc;
+                    lines += ln;
+                    level = 1 + lines / 10;
+                    piece = new_piece(piece_index);
+                    if !can_place(&board, &piece) {
+                        over = true;
+                    }
+                }
+                next_drop = now + fall_interval(lines) as u64;
+                draw(&board, &piece, score, lines, level, over);
             }
-            next_drop = now + fall_interval(lines) as u64;
-            draw(&board, &piece, score, lines);
         }
 
         sched_yield();
