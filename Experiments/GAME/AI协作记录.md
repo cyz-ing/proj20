@@ -20,3 +20,11 @@
 
 ## 结论
 AI 负责环境搭建、代码实现、测试与排错；我负责试玩反馈和确认结果。所有改动都在本地 Git 历史里可追溯。
+
+## 输入路径图（2026-12-08）
+
+要求：画出按 A 后游戏如何收到输入并更新画面，区分用户程序和内核，核对函数名。
+
+做法：先 grep 实际源码确认名字（`schedule`、`SyscallContext::read`、`console_getchar`、`uart::getchar`、`user.rs` 的 `read`、`try_shift`/`draw`/`write`），写成 Mermaid `flowchart TD`，两个 `subgraph` 分别圈内核和用户程序；再用 mermaid.ink 渲染成图片，保存 `输入路径图.mmd` 与 `输入路径图.jpg`，说明写在 `输入路径说明.md`。
+
+结论：输入 = UART → trap → `SyscallContext::read` → 用户 `read` 返回 1 → `try_shift` 改坐标 → `draw` 拼整帧 → `write` 刷屏；自动下落靠 `get_time()` 与 `next_drop` 比较。
