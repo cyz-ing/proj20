@@ -26,22 +26,22 @@ fn occupied(board: &Board, f: &Falling, x: usize, y: usize) -> bool {
 }
 
 fn draw(board: &Board, f: &Falling, score: u32, lines: u32) {
-    let mut s = String::with_capacity(1400);
+    let mut s = String::with_capacity(2200);
     let _ = write!(s, "\x1b[H+");
     for _ in 0..WIDTH {
-        let _ = write!(s, "--");
+        let _ = write!(s, "---");
     }
     let _ = write!(s, "+\r\n");
     for y in 0..HEIGHT {
         let _ = write!(s, "|");
         for x in 0..WIDTH {
-            let _ = write!(s, "{}", if occupied(board, f, x, y) { "[]" } else { "  " });
+            let _ = write!(s, "{}", if occupied(board, f, x, y) { "###" } else { "   " });
         }
         let _ = write!(s, "|\r\n");
     }
     let _ = write!(s, "+");
     for _ in 0..WIDTH {
-        let _ = write!(s, "--");
+        let _ = write!(s, "---");
     }
     let _ = write!(s, "+\r\n");
     let _ = write!(

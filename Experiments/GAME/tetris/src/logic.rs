@@ -309,4 +309,22 @@ mod tests {
             assert_eq!((f.rot, f.x), before);
         }
     }
+
+    #[test]
+    fn scenario_drop_fills_row_and_scores() {
+        let mut b = empty_board();
+        for x in 0..WIDTH - 2 {
+            b[HEIGHT - 1][x] = 1;
+        }
+        let mut f = Falling::new(Piece::O);
+        f.x = (WIDTH - 2) as i32;
+        f.y = (HEIGHT - 2) as i32;
+        lock(&mut b, &f);
+        let cleared = clear_lines(&mut b);
+        assert_eq!(cleared, 1);
+        assert_eq!(line_score(cleared), 100);
+        // 上方 O 的上半行下移到底部。
+        assert_eq!(b[HEIGHT - 1][WIDTH - 2], 1);
+    }
+
 }
