@@ -122,7 +122,7 @@ extern "C" fn main() -> i32 {
                         lines += ln;
                         level = 1 + lines / 10;
                         piece = new_piece(piece_index);
-                        if !can_place(&board, &piece) {
+                        if !can_place(&board, &piece) || board[0].iter().any(|&c| c != 0) {
                             over = true;
                         }
                     }
@@ -141,7 +141,7 @@ extern "C" fn main() -> i32 {
                     lines += ln;
                     level = 1 + lines / 10;
                     piece = new_piece(piece_index);
-                    if !can_place(&board, &piece) {
+                    if !can_place(&board, &piece) || board[0].iter().any(|&c| c != 0) {
                         over = true;
                     }
                 }
