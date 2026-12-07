@@ -21,20 +21,13 @@ pub enum Piece {
 
 /// 七种方块的四个旋转态，用 4x4 位图表示（bit = y*4 + x）。
 pub const SHAPES: [[u16; 4]; 7] = [
-    // I
-    [0x0F00, 0x2222, 0x00F0, 0x4444],
-    // O
-    [0x6600, 0x6600, 0x6600, 0x6600],
-    // T
-    [0x4E00, 0x4640, 0x0E40, 0x4C40],
-    // S
-    [0x6C00, 0x4620, 0x06C0, 0x8C40],
-    // Z
-    [0xC600, 0x2640, 0x0C60, 0x4C80],
-    // J
-    [0x8E00, 0x6440, 0x0E20, 0x44C0],
-    // L
-    [0x2E00, 0x4460, 0x0E80, 0xC440],
+    [0x0F00, 0x2222, 0x00F0, 0x4444], // I
+    [0x6600, 0x6600, 0x6600, 0x6600], // O
+    [0x4E00, 0x4640, 0x0E40, 0x4C40], // T
+    [0x6C00, 0x4620, 0x06C0, 0x8C40], // S
+    [0xC600, 0x2640, 0x0C60, 0x4C80], // Z
+    [0x8E00, 0x6440, 0x0E20, 0x44C0], // J
+    [0x2E00, 0x4460, 0x0E80, 0xC440], // L
 ];
 
 impl Piece {
@@ -59,14 +52,6 @@ impl Piece {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
-pub struct Falling {
-    pub kind: Piece,
-    pub rot: u8,
-    pub x: i32,
-    pub y: i32,
-}
-
 /// 位图的包围盒左上角（列, 行）。
 fn bounds(mask: u16) -> (i32, i32) {
     let mut min_x = 4;
@@ -86,17 +71,22 @@ fn bounds(mask: u16) -> (i32, i32) {
     if min_x == 4 { (0, 0) } else { (min_x, min_y) }
 }
 
+#[derive(Clone, Copy, Debug)]
+pub struct Falling {
+    pub kind: Piece,
+    pub rot: u8,
+    pub x: i32,
+    pub y: i32,
+}
+
 impl Falling {
     pub fn new(kind: Piece) -> Self {
-        // 让方块包围盒贴着顶部出生，并水平居中。
-        let (min_x, min_y) = bounds(kind.mask(0));
         Self {
             kind,
             rot: 0,
             x: 3,
             y: 0,
         }
-        // min_x/min_y 已在校验中使用，这里仅保留居中基准。
     }
 
     pub fn cells(&self) -> [(i32, i32); 4] {
@@ -113,6 +103,29 @@ impl Falling {
             }
         }
         out
+    }
+}
+
+/// xorshift64*：给每局不同的方块顺序，种子来自系统时间。
+#[derive(Clone, Copy)]
+pub struct Rng(u64);
+
+impl Rng {
+    pub fn new(seed: u64) -> Self {
+        Self(if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed })
+    }
+
+    pub fn next_u64(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x >> 12;
+        x ^= x << 25;
+        x ^= x >> 27;
+        self.0 = x;
+        x.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+
+    pub fn piece(&mut self) -> Piece {
+        next_piece((self.next_u64() % 7) as usize)
     }
 }
 
@@ -179,7 +192,6 @@ pub fn clear_lines(board: &mut Board) -> usize {
                 board[row] = board[row - 1];
             }
             board[0] = [0u8; WIDTH];
-            // 同一行位置需要重新检查（上方下移后可能又满）。
             y += 1;
         }
     }
@@ -208,7 +220,7 @@ pub fn fall_interval(total_lines: u32) -> u32 {
     }
 }
 
-/// 下一个方块（简单循环序列，便于测试复现）。
+/// 下一个方块（循环序列，仅用于测试与演示）。
 pub fn next_piece(index: usize) -> Piece {
     let all = Piece::all();
     all[index % all.len()]
@@ -229,7 +241,6 @@ mod tests {
     fn wall_blocks_horizontal_move() {
         let b = empty_board();
         let mut f = Falling::new(Piece::O);
-        // O 的方块占据 4x4 的第 1、2 列，所以 x=-1 时仍贴左墙。
         f.x = -1;
         assert!(!try_shift(&b, &mut f, -1, 0));
         assert_eq!(f.x, -1);
@@ -323,8 +334,18 @@ mod tests {
         let cleared = clear_lines(&mut b);
         assert_eq!(cleared, 1);
         assert_eq!(line_score(cleared), 100);
-        // 上方 O 的上半行下移到底部。
         assert_eq!(b[HEIGHT - 1][WIDTH - 2], 1);
     }
 
+    #[test]
+    fn rng_same_seed_same_sequence_and_different_seeds_differ() {
+        let mut a = Rng::new(12345);
+        let mut b = Rng::new(12345);
+        let mut c = Rng::new(999);
+        let seq_a: [Piece; 7] = core::array::from_fn(|_| a.piece());
+        let seq_b: [Piece; 7] = core::array::from_fn(|_| b.piece());
+        let seq_c: [Piece; 7] = core::array::from_fn(|_| c.piece());
+        assert_eq!(seq_a, seq_b);
+        assert_ne!(seq_a, seq_c);
+    }
 }
