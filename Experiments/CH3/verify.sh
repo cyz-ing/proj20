@@ -5,7 +5,7 @@ cd /baseline/tg-rcore-tutorial-ch3
 git -C /baseline rev-parse HEAD
 rustc -V
 qemu-system-riscv64 --version
-cp /changes/src/{main,task}.rs src/
+cp /results/src/tg-rcore-tutorial-ch3/src/{main,task}.rs src/
 
 timeout 300 bash test.sh exercise 2>&1 | tee /results/exercise.log
 timeout 300 bash test.sh base 2>&1 | tee /results/base.log

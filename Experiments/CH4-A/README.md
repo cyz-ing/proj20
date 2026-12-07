@@ -6,6 +6,10 @@ CH4 已使用 Sv39 页表。`trace` 先验证虚拟地址的格式，再通过�
 
 每个进程保存自己的系统调用计数。分发前先记录这次调用，因此查询 `sys_trace` 自身时包含本次查询。实验基线为 `tg-rcore-tutorial` 的 `d6330a6db1f81c8c1cfba5ec3db9923199398f24`。 [练习说明](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch4/exercise.md)
 
+## 源码副本
+
+[src](src/) 保存了当前项目版本的相关 crate 源码，目录按 crate 名称保留。此处包含当前完整 CH4 源码，因此也包含后续 CH4-B 的实现。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
+
 ## 复跑
 
 启动 Docker 的 Linux 容器引擎，在仓库根目录运行。镜像使用 Rust 1.100.1、QEMU 7.2.22、用户程序 0.4.10 和检查器 0.4.8。

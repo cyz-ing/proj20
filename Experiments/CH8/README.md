@@ -8,6 +8,10 @@
 
 基线为 `tg-rcore-tutorial` 的 `d6330a6db1f81c8c1cfba5ec3db9923199398f24`。 [CH8 练习说明](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch8/exercise.md)
 
+## 源码副本
+
+[src](src/) 保存了当前项目版本的相关 crate 源码，目录按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，CH8 测试使用本目录的源码副本，verify-base.sh 仍从指定的项目源码运行 CH1–CH7 回归。
+
 ## 复跑
 
 启动 Docker 的 Linux 容器引擎，在仓库根目录执行。第一条 `docker run` 验证 CH8，第二条运行 CH1–CH7 的基础测试。

@@ -12,9 +12,13 @@
 - [任务控制块与实现](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch3/src/task.rs)
 - [环境与复跑说明](../../Environment-deployment/Verification/README.md)
 
+## 源码副本
+
+[src](src/) 保存了当前项目版本的相关 crate 源码，目录按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
+
 ## 复跑
 
-启动 Docker 的 Linux 容器引擎，从项目根目录执行以下 PowerShell 命令。验证镜像使用 Rust/Cargo 1.100.1、QEMU 7.2.22、用户程序 0.4.10、检查器 0.4.8。验证脚本把工作区的两个 CH3 源文件复制到镜像内的固定基线，并把完整输出写回本目录。
+启动 Docker 的 Linux 容器引擎，从项目根目录执行以下 PowerShell 命令。验证镜像使用 Rust/Cargo 1.100.1、QEMU 7.2.22、用户程序 0.4.10、检查器 0.4.8。验证脚本把本目录保存的两个 CH3 源文件复制到镜像内的固定基线，并把完整输出写回本目录。
 
 ```powershell
 docker build -t proj20-riscv64:latest Environment-deployment/RISC-V64

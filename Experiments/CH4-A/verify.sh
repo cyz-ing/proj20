@@ -5,7 +5,10 @@ cd /baseline/tg-rcore-tutorial-ch4
 git -C /baseline rev-parse HEAD
 rustc -V
 qemu-system-riscv64 --version
-cp /changes/src/{main,process}.rs src/
+cp /results/src/tg-rcore-tutorial-ch4/src/{main,process}.rs src/
+for crate in tg-rcore-tutorial-kernel-alloc tg-rcore-tutorial-kernel-vm; do
+    cp -r "/results/src/$crate/src/." "/baseline/$crate/src/"
+done
 timeout 300 bash test.sh base 2>&1 | tee /results/base.log
 
 # Keep the official CH3 trace test and replace only the CH4 mmap-dependent cases.
