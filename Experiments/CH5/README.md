@@ -12,6 +12,10 @@
 
 [src](src/) 保存了当前项目版本的相关 crate 源码，目录按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
 
+- [spawn 与优先级系统调用](src/tg-rcore-tutorial-ch5/src/main.rs)
+- [进程与地址空间](src/tg-rcore-tutorial-ch5/src/process.rs)
+- [Stride 调度](src/tg-rcore-tutorial-ch5/src/processor.rs)
+
 ## 复跑
 
 启动 Docker 的 Linux 容器引擎，在仓库根目录运行。镜像使用 Rust 1.100.1、QEMU 7.2.22、用户程序 0.4.10 和检查器 0.4.8。
