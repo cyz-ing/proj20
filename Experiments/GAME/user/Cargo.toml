@@ -357,3 +357,7 @@ panic = "abort"
 [[bin]]
 name = "ch4_game_demo"
 path = "src/bin/ch4_game_demo.rs"
+
+[[bin]]
+name = "ch4_tetris"
+path = "src/bin/ch4_tetris.rs"

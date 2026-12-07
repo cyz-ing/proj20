@@ -32,7 +32,7 @@ cases = [
 
 [ch4]
 cases = [
-    "ch4_game_demo",
+    "ch4_tetris",
 ]
 
 [ch5]
