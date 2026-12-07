@@ -1,0 +1,31 @@
+flowchart TD
+    A["我按下 A 键"] --> B["UART 控制台收到字符"]
+
+    subgraph K["内核 ch4"]
+        C["trap 进入 schedule() UserEnvCall"]
+        D["SyscallContext::read fd=0"]
+        E["tg_sbi::console_getchar()"]
+        F["uart::getchar() 读 LSR 判断有无字符"]
+        G["address_space.translate 检查 U/W/V"]
+        H["把字节写回用户缓冲区"]
+        B --> C --> D
+        D --> E --> F
+        D --> G --> H
+    end
+
+    subgraph U["用户程序 ch4_tetris"]
+        I["read 0, buf"]
+        J{"返回 1"}
+        K1["try_shift board, piece, -1, 0"]
+        L["draw 重画整帧"]
+        M["write 1, 整帧字节"]
+        N["本轮跳过 继续计时"]
+        I --> J
+        J -->|是| K1
+        K1 --> L --> M
+        J -->|否| N
+    end
+
+    H --> I
+    M --> O["终端刷新画面"]
+    N --> O
