@@ -473,6 +473,33 @@ mod impls {
     /// **与前几章的关键区别**：用户传入的 `buf` 是虚拟地址，
     /// 需要通过 `address_space.translate()` 翻译为物理地址才能访问。
     impl IO for SyscallContext {
+        /// 非阻塞读取标准输入：无数据返回 -2，成功返回 1，地址非法或 fd 不支持返回 -1。
+        fn read(&self, caller: Caller, fd: usize, buf: usize, count: usize) -> isize {
+            if fd != STDIN || count == 0 {
+                return -1;
+            }
+            // SBI getchar 已改为非阻塞：无输入返回 -1。
+            let c = tg_sbi::console_getchar();
+            if c == usize::MAX {
+                return -2;
+            }
+            // 检查用户缓冲区可写（U、W、V），避免内核写入非法地址。
+            const WRITABLE: VmFlags<Sv39> = build_flags("U_WV");
+            if let Some(ptr) = unsafe { PROCESSES.get_mut() }
+                .get_mut(caller.entity)
+                .unwrap()
+                .address_space
+                .translate::<u8>(VAddr::new(buf), WRITABLE)
+            {
+                // SAFETY: translate 已确认该页对用户可写。
+                unsafe { ptr.as_ptr().write_volatile(c as u8) };
+                1
+            } else {
+                log::error!("read: ptr not writable");
+                -1
+            }
+        }
+
         fn write(&self, caller: Caller, fd: usize, buf: usize, count: usize) -> isize {
             match fd {
                 STDOUT | STDDEBUG => {
