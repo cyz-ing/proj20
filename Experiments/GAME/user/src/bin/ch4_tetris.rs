@@ -33,11 +33,17 @@ fn draw(board: &Board, f: &Falling, score: u32, lines: u32, level: u32, over: bo
     }
     let _ = write!(s, "+\r\n");
     for y in 0..HEIGHT {
-        let _ = write!(s, "|");
-        for x in 0..WIDTH {
-            let _ = write!(s, "{}", if occupied(board, f, x, y) { "[]" } else { "  " });
+        let mut row = String::with_capacity(WIDTH * 2);
+        if over && y == HEIGHT / 2 {
+            let _ = write!(row, "{:^width$}", "GAME OVER", width = WIDTH * 2);
+        } else if over && y == HEIGHT / 2 + 1 {
+            let _ = write!(row, "{:^width$}", "PRESS R", width = WIDTH * 2);
+        } else {
+            for x in 0..WIDTH {
+                let _ = write!(row, "{}", if occupied(board, f, x, y) { "[]" } else { "  " });
+            }
         }
-        let _ = write!(s, "|\r\n");
+        let _ = write!(s, "|{}|\r\n", row);
     }
     let _ = write!(s, "+");
     for _ in 0..WIDTH {
