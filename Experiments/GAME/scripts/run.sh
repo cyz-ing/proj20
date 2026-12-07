@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 启动 ch4 用户态俄罗斯方块（第 1 批）。
+# 启动 ch4 用户态俄罗斯方块。
 # 用法：bash Experiments/GAME/scripts/run.sh
 set -euo pipefail
 
@@ -13,6 +13,11 @@ if [ ! -d "$CH4" ]; then
     exit 1
 fi
 
+# build.rs 只在 cases.toml 变化时重打包；增量编译还可能复用旧的 incbin。
+# 每次启动强制重编内核包（约 1~2 秒），保证跑的是当前用户程序。
+touch "$GAME_USER/cases.toml"
+
 export TG_USER_DIR="$GAME_USER"
 cd "$CH4"
+cargo clean -p tg-rcore-tutorial-ch4 >/dev/null 2>&1 || true
 exec cargo run

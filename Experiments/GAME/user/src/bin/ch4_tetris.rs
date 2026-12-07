@@ -1,7 +1,7 @@
 #![no_std]
 #![no_main]
 
-//! ch4 用户态俄罗斯方块（第 1 批）：棋盘、七种方块、左右移动、自动下落、碰撞与落定。
+//! ch4 用户态俄罗斯方块（第 1 批 + 加宽显示 + W 旋转）。
 //! 规则实现见 ../../../tetris/src/logic.rs，与宿主机单元测试共用。
 
 extern crate alloc;
@@ -16,30 +16,34 @@ use user_lib::{get_time, read, sched_yield, write};
 
 const SPAWN_X: i32 = 3;
 
-fn cell_char(board: &Board, f: &Falling, x: usize, y: usize) -> char {
+fn occupied(board: &Board, f: &Falling, x: usize, y: usize) -> bool {
     for (cx, cy) in f.cells() {
         if cx == x as i32 && cy == y as i32 {
-            return '#';
+            return true;
         }
     }
-    if board[y][x] != 0 {
-        '#'
-    } else {
-        '.'
-    }
+    board[y][x] != 0
 }
 
 fn draw(board: &Board, f: &Falling, score: u32, lines: u32) {
-    let mut s = String::with_capacity(700);
-    let _ = write!(s, "\x1b[H+----------+\r\n");
+    let mut s = String::with_capacity(1400);
+    let _ = write!(s, "\x1b[H+");
+    for _ in 0..WIDTH {
+        let _ = write!(s, "--");
+    }
+    let _ = write!(s, "+\r\n");
     for y in 0..HEIGHT {
         let _ = write!(s, "|");
         for x in 0..WIDTH {
-            s.push(cell_char(board, f, x, y));
+            let _ = write!(s, "{}", if occupied(board, f, x, y) { "[]" } else { "  " });
         }
         let _ = write!(s, "|\r\n");
     }
-    let _ = write!(s, "+----------+\r\n");
+    let _ = write!(s, "+");
+    for _ in 0..WIDTH {
+        let _ = write!(s, "--");
+    }
+    let _ = write!(s, "+\r\n");
     let _ = write!(
         s,
         "score={:<5} lines={:<4} drop={}ms\r\n",
@@ -47,7 +51,7 @@ fn draw(board: &Board, f: &Falling, score: u32, lines: u32) {
         lines,
         fall_interval(lines)
     );
-    let _ = write!(s, "[A]left [D]right [S]down [Q]quit\r\n");
+    let _ = write!(s, "[A]left [D]right [W]rotate [S]down [Q]quit\r\n");
     write(1, s.as_bytes());
 }
 
@@ -85,6 +89,9 @@ extern "C" fn main() -> i32 {
                 }
                 b'd' | b'D' => {
                     try_shift(&board, &mut piece, 1, 0);
+                }
+                b'w' | b'W' => {
+                    try_rotate(&board, &mut piece);
                 }
                 b's' | b'S' => {
                     if !try_shift(&board, &mut piece, 0, 1) {
