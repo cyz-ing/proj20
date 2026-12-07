@@ -12,6 +12,10 @@
 
 [src](src/) 保存了当前项目版本的相关 crate 源码，目录按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
 
+- [硬链接与文件状态系统调用](src/tg-rcore-tutorial-ch6/src/main.rs)
+- [文件系统接口](src/tg-rcore-tutorial-ch6/src/fs.rs)
+- [easy-fs 目录项与 inode](src/tg-rcore-tutorial-easy-fs/src/vfs.rs)
+
 ## 复跑
 
 在 Docker 的 Linux 容器模式下，从仓库根目录执行。验证镜像固定参考提交 `d6330a6db1f81c8c1cfba5ec3db9923199398f24`，使用 Rust 1.100.1、QEMU 7.2.22、用户程序 0.4.10 和检查器 0.4.8。

@@ -9,7 +9,7 @@
 `sys_trace` 由当前任务的控制块直接处理。单字节读写限于本任务的应用加载区或用户栈，写入值取低 8 位。非法请求和越界地址返回 `-1`，查询未调用过的编号返回 `0`。
 
 - [练习说明](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch3/exercise.md)
-- [任务控制块与实现](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch3/src/task.rs)
+- [任务控制块与实现](src/tg-rcore-tutorial-ch3/src/task.rs)
 - [环境与复跑说明](../../Environment-deployment/Verification/README.md)
 
 ## 源码副本
