@@ -14,7 +14,7 @@ files=(
     tg-rcore-tutorial-kernel-vm/src/space/mod.rs
 )
 for file in "${files[@]}"; do
-    cp "/changes/$file" "$file"
+    cp "/results/src/$file" "$file"
 done
 cd tg-rcore-tutorial-ch4
 timeout 300 bash test.sh exercise 2>&1 | tee /results/exercise.log

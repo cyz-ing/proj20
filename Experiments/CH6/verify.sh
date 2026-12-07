@@ -6,7 +6,7 @@ git rev-parse HEAD
 rustc -V
 qemu-system-riscv64 --version
 for crate in tg-rcore-tutorial-ch6 tg-rcore-tutorial-easy-fs tg-rcore-tutorial-kernel-alloc tg-rcore-tutorial-kernel-vm; do
-    cp -r "/changes/$crate/src/." "$crate/src/"
+    cp -r "/results/src/$crate/src/." "$crate/src/"
 done
 
 cd tg-rcore-tutorial-ch6
