@@ -124,14 +124,10 @@ fn handle_console_putchar(c: usize) -> SbiRet {
 
 /// 处理 Legacy 控制台 getchar（EID 0x02）。
 fn handle_console_getchar() -> SbiRet {
-    // 简化实现：忙等直到收到字符。
-    // 教学场景下这样实现最直接，但在真实系统中可能需要更细粒度的阻塞/唤醒机制。
-    loop {
-        if let Some(c) = uart::getchar() {
-            return SbiRet::success(c as usize);
-        } else {
-            continue;
-        }
+    // 非阻塞：无字符时按 legacy SBI 约定返回 -1，避免调用方忙等。
+    match uart::getchar() {
+        Some(c) => SbiRet::success(c as usize),
+        None => SbiRet::success(usize::MAX),
     }
 }
 

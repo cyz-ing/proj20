@@ -1,0 +1,6 @@
+run: 2026-12-08
+command: bash Experiments/CH4-B/verify.sh
+exit_code: 0
+base: Test PASSED 6/6
+exercise: Test PASSED 16/16
+reclaim: CH4-B release, rollback and remap passed
