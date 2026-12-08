@@ -19,7 +19,7 @@ case "${1:-}" in
             probe_user_dir=$(mktemp -d)
             tar -C "$TG_USER_DIR" --exclude=./target -cf - . | tar -C "$probe_user_dir" -xf -
             export TG_USER_DIR="$probe_user_dir"
-            cp /repo/Experiments/CH4-B/mmap_probe.rs "$TG_USER_DIR/src/bin/ch4_unmap2.rs"
+            cp /repo/Experiments/CH4/mmap_probe.rs "$TG_USER_DIR/src/bin/ch4_unmap2.rs"
             timeout 300 bash test.sh exercise 2>&1 | tee /results/allocator.log
             grep -F 'CH4-B release, rollback and remap passed' /results/allocator.log
         fi

@@ -4,8 +4,9 @@ cd /baseline
 git rev-parse HEAD
 rustc -V
 qemu-system-riscv64 --version
-for crate in tg-rcore-tutorial-ch8 tg-rcore-tutorial-easy-fs tg-rcore-tutorial-kernel-alloc tg-rcore-tutorial-kernel-vm; do
-    cp -r "/results/src/$crate/src/." "$crate/src/"
+cp /results/src/{main,process,processor,fs,virtio_block,deadlock}.rs tg-rcore-tutorial-ch8/src/
+for crate in tg-rcore-tutorial-easy-fs tg-rcore-tutorial-kernel-alloc tg-rcore-tutorial-kernel-vm; do
+    cp -r "/results/src/$crate/." "$crate/src/"
 done
 cd tg-rcore-tutorial-ch8
 TIMEOUT_SEC=300 bash test.sh exercise 2>&1 | tee /results/exercise.log

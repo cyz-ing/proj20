@@ -6,15 +6,15 @@
 
 即使检测关闭，内核仍记录持有量和等待状态，便于之后启用检测。资源转交时，被唤醒线程接收该资源并从原系统调用返回成功。线程退出时清理检测记录，释放它仍持有的 mutex。semaphore 仍允许线程发布自己未持有的许可，零初值、无持有者的信号量可以等候外部通知。检测范围是各类同步原语内部的资源依赖。
 
-基线为 `tg-rcore-tutorial` 的 `d6330a6db1f81c8c1cfba5ec3db9923199398f24`。 [CH8 练习说明](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch8/exercise.md)
+基线为 `tg-rcore-tutorial` 的 `d6330a6db1f81c8c1cfba5ec3db9923199398f24`。
 
 ## 源码副本
 
-[src](src/) 保存了当前项目版本的相关 crate 源码，目录按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，CH8 测试使用本目录的源码副本，verify-base.sh 仍从指定的项目源码运行 CH1–CH7 回归。
+[src](src/) 保存了当前项目版本的相关源码。本章主源码直接位于 `src/`，共享组件和前章回归源码按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，CH8 测试使用本目录的源码副本，verify-base.sh 使用本目录保存的前章源码运行 CH1–CH7 回归。
 
-- [死锁检测与资源状态](src/tg-rcore-tutorial-ch8/src/deadlock.rs)
-- [同步系统调用](src/tg-rcore-tutorial-ch8/src/main.rs)
-- [线程退出与资源释放](src/tg-rcore-tutorial-ch8/src/processor.rs)
+- [死锁检测与资源状态](src/deadlock.rs)
+- [同步系统调用](src/main.rs)
+- [线程退出与资源释放](src/processor.rs)
 
 ## 复跑
 
@@ -23,12 +23,10 @@
 ```powershell
 docker build -t proj20-riscv64:latest Environment-deployment/RISC-V64
 docker build --build-arg RISCV_IMAGE=proj20-riscv64:latest -t proj20-ch8-verification:local Environment-deployment/Verification
-$baseline = (Resolve-Path 'Reference-materials/01-参考基线/tg-rcore-tutorial').Path
 $results = (Resolve-Path 'Experiments/CH8').Path
-$mountSource = "type=bind,source=$baseline,target=/changes,readonly"
 $mountResults = "type=bind,source=$results,target=/results"
-docker run --rm --mount $mountSource --mount $mountResults proj20-ch8-verification:local bash /results/verify.sh
-docker run --rm --mount $mountSource --mount $mountResults proj20-ch8-verification:local bash /results/verify-base.sh
+docker run --rm --mount $mountResults proj20-ch8-verification:local bash /results/verify.sh
+docker run --rm --mount $mountResults proj20-ch8-verification:local bash /results/verify-base.sh
 ```
 
 ## 验收结果

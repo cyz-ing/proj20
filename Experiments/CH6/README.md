@@ -6,15 +6,15 @@
 - `unlinkat` 删除一个目录项，并将空位留给后续创建。最后一个名字解除后，已打开的文件描述符继续访问原数据。最后一个句柄关闭后，easy-fs 回收 inode、数据块和索引块。
 - `fstat` 从文件描述符获取 inode 编号、文件类型和当前链接数，设备号为 0。链接数通过目录项计算，沿用现有磁盘格式。路径和 `Stat` 缓冲区支持跨页，内核在读写前验证用户权限。
 
-为满足前章回归，CH6 同时接入了 `mmap/munmap`、进程资源回收、Stride、`set_priority` 和从磁盘加载 ELF 的 `spawn`。 [CH6 练习说明](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch6/exercise.md)
+为满足前章回归，CH6 同时接入了 `mmap/munmap`、进程资源回收、Stride、`set_priority` 和从磁盘加载 ELF 的 `spawn`。
 
 ## 源码副本
 
-[src](src/) 保存了当前项目版本的相关 crate 源码，目录按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
+[src](src/) 保存了当前项目版本的相关源码。本章主源码直接位于 `src/`，共享组件按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
 
-- [硬链接与文件状态系统调用](src/tg-rcore-tutorial-ch6/src/main.rs)
-- [文件系统接口](src/tg-rcore-tutorial-ch6/src/fs.rs)
-- [easy-fs 目录项与 inode](src/tg-rcore-tutorial-easy-fs/src/vfs.rs)
+- [硬链接与文件状态系统调用](src/main.rs)
+- [文件系统接口](src/fs.rs)
+- [easy-fs 目录项与 inode](src/tg-rcore-tutorial-easy-fs/vfs.rs)
 
 ## 复跑
 
@@ -23,9 +23,8 @@
 ```powershell
 docker build -t proj20-riscv64:latest Environment-deployment/RISC-V64
 docker build --build-arg RISCV_IMAGE=proj20-riscv64:latest -t proj20-ch6-verification:local Environment-deployment/Verification
-$baseline = (Resolve-Path 'Reference-materials/01-参考基线/tg-rcore-tutorial').Path
 $results = (Resolve-Path 'Experiments/CH6').Path
-docker run --rm --mount "type=bind,source=$baseline,target=/changes,readonly" --mount "type=bind,source=$results,target=/results" proj20-ch6-verification:local bash /results/verify.sh
+docker run --rm --mount "type=bind,source=$results,target=/results" proj20-ch6-verification:local bash /results/verify.sh
 ```
 
 ## 验收

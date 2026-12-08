@@ -5,17 +5,9 @@ cd /baseline
 git rev-parse HEAD
 rustc -V
 qemu-system-riscv64 --version
-files=(
-    tg-rcore-tutorial-ch5/src/main.rs
-    tg-rcore-tutorial-ch5/src/process.rs
-    tg-rcore-tutorial-ch5/src/processor.rs
-    tg-rcore-tutorial-kernel-alloc/src/lib.rs
-    tg-rcore-tutorial-kernel-vm/src/lib.rs
-    tg-rcore-tutorial-kernel-vm/src/space/mapper.rs
-    tg-rcore-tutorial-kernel-vm/src/space/mod.rs
-)
-for file in "${files[@]}"; do
-    cp "/results/src/$file" "$file"
+cp /results/src/{main,process,processor}.rs tg-rcore-tutorial-ch5/src/
+for crate in tg-rcore-tutorial-kernel-alloc tg-rcore-tutorial-kernel-vm; do
+    cp -r "/results/src/$crate/." "$crate/src/"
 done
 cd tg-rcore-tutorial-ch5
 timeout 300 bash test.sh exercise 2>&1 | tee /results/exercise.log

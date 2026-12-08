@@ -11,7 +11,7 @@
 | 章节 | 官方练习 | 基础回归 | 既有专项证据 |
 | --- | --- | --- | --- |
 | CH3 | [7/7](ch3-exercise.log) | [4/4](ch3-base.log) | [计数、非法请求和低 8 位写入](../CH3/README.md) |
-| CH4 | [16/16](ch4-exercise.log) | [6/6](ch4-base.log) | [页表权限](../CH4-A/README.md)、[匿名页回收](../CH4-B/README.md) |
+| CH4 | [16/16](ch4-exercise.log) | [6/6](ch4-base.log) | [地址翻译与匿名映射](../CH4/README.md) |
 | CH5 | [17/17](ch5-exercise.log) | [14/14](ch5-base.log) | [跨页 spawn、fork 隔离和 Stride](../CH5/README.md) |
 | CH6 | [33/33](ch6-exercise.log) | [15/15](ch6-base.log) | [链接生命周期、跨页 fstat 和 CH5 调度回归](../CH6/README.md) |
 | CH8 | [25/25](ch8-exercise.log) | [22/22](ch8-base.log) | [CH1–CH7 基础回归和死锁检测](../CH8/README.md) |
@@ -21,7 +21,7 @@
 | 变更组件 | 复查结果 | 证据 |
 | --- | --- | --- |
 | `tg-rcore-tutorial-kernel-vm` | 2/2。验证物理页和空页表回收、低级页表分配失败回滚、根页表分配失败 | [测试源码](vm_pages.rs) · [日志](kernel-vm.log) |
-| `tg-rcore-tutorial-kernel-alloc` | CH4 QEMU 探针通过。实际分配器耗尽时映射返回失败，撤销部分分配后可重新映射。该 crate 安装全局内核分配器，测试在完成内核堆初始化后运行。 | [探针](../CH4-B/mmap_probe.rs) · [日志](allocator.log) |
+| `tg-rcore-tutorial-kernel-alloc` | CH4 QEMU 探针通过。实际分配器耗尽时映射返回失败，撤销部分分配后可重新映射。该 crate 安装全局内核分配器，测试在完成内核堆初始化后运行。 | [探针](../CH4/mmap_probe.rs) · [日志](allocator.log) |
 | `tg-rcore-tutorial-easy-fs` | 1/1。验证最后一个句柄关闭后，原 inode、数据块和间接索引块可重新分配 | [测试源码](../CH6/easy_fs_links.rs) · [日志](easy-fs.log) |
 | CH8 死锁检测模块 | 3/3。通过宿主测试加载原模块，覆盖等待环、许可转交和多许可安全序列 | [测试源码](../CH8/detection_tests.rs) · [日志](deadlock.log) |
 
