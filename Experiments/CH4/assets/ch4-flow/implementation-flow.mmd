@@ -1,0 +1,16 @@
+flowchart LR
+    A["01 疑问、预测与运行上下文"] --> B["02 AI 澄清问题并生成实验描述"]
+    B --> C["03 格式与单条件约束检查"]
+    C --> D["04 固定模板生成测例"]
+    D --> E["05 参考内核执行并验证目标"]
+    E --> F["06 证据图解与解释练习"]
+    F --> G["07 学生修改代码"]
+    G --> H["08 同一测例比较学生与参考内核"]
+    H --> I["09 关闭提示完成新题"]
+
+    classDef design fill:#edf3fc,stroke:#c5d0dc,color:#162a42
+    classDef execution fill:#eaf6f2,stroke:#c5d0dc,color:#162a42
+    classDef practice fill:#fdf6ea,stroke:#c5d0dc,color:#162a42
+    class A,B,C design
+    class D,E,F execution
+    class G,H,I practice
