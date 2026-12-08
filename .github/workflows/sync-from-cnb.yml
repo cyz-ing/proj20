@@ -1,0 +1,55 @@
+name: Sync main from CNB
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-from-cnb-main
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out GitHub main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fast-forward GitHub from CNB
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN || secrets.CNB }}
+        run: |
+          set -eu
+          if [ -z "$CNB_TOKEN" ]; then
+            echo "CNB_TOKEN or CNB secret is required"
+            exit 1
+          fi
+
+          cat > "$RUNNER_TEMP/cnb-askpass" <<'EOF'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' "cnb" ;;
+            *Password*) printf '%s\n' "$CNB_TOKEN" ;;
+          esac
+          EOF
+          chmod 700 "$RUNNER_TEMP/cnb-askpass"
+          export GIT_ASKPASS="$RUNNER_TEMP/cnb-askpass"
+          export GIT_TERMINAL_PROMPT=0
+
+          git fetch https://cnb.cool/linlab.work/proj20.git refs/heads/main:refs/remotes/cnb/main
+          git fetch origin refs/heads/main:refs/remotes/origin/main
+          if git merge-base --is-ancestor refs/remotes/cnb/main refs/remotes/origin/main; then
+            echo "CNB has no new commits to import"
+          elif git merge-base --is-ancestor refs/remotes/origin/main refs/remotes/cnb/main; then
+            git push origin refs/remotes/cnb/main:refs/heads/main
+          else
+            echo "GitHub and CNB main have diverged; resolve the histories before retrying"
+            exit 1
+          fi
