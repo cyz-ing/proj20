@@ -2,8 +2,6 @@
 
 本实验在 `tg-rcore-tutorial-ch4` 中实现基于 Sv39 页表的单字节 `trace`、按进程统计调用次数，以及匿名映射 `mmap` 和解除映射 `munmap`。改动涉及 `main.rs`、`process.rs`、内核虚存组件和分配器。2026 年 12 月 8 日串行复跑时，在 Debian 12 容器中用 Rust 1.100.1 构建 RISC-V 64 内核并运行 QEMU 7.2.22。两次基础回归均通过 6/6 条规则，原版练习与加入回收探针后的练习均通过 16/16 条规则。
 
-教学对照实验的目标、流程和验收安排见配套文档。 [CH4 AI 对照实验教学改进任务](ch4-AI对照实验教学改进任务.md)
-
 ## 实验目标与核心原理
 
 我从用户程序传进来的地址开始追踪。CH4 的用户地址需要先经过当前进程的页表，知道它对应哪一页、该页允许什么操作，才能确定该读写哪一个字节。 [课程练习规范](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch4/exercise.md)
@@ -22,7 +20,7 @@
 
 ## AI 协作
 
-这一轮用 Codex 对照脚本和探针核对结果。它建议把检查器统计的输出规则与程序里的 `assert_eq!` 分开计数。我按探针的循环次数逐项复核，权限探针的五种拒绝输入分别检查读和写，回收探针的 32 次循环每次执行五条断言。复跑时两个探针都输出了全部断言之后的完成标记。 [权限探针](trace_probe.rs#L29-L43) · [回收探针](mmap_probe.rs#L41-L52) · [标记检查](verify-trace.sh#L26-L32) · [回收检查](verify-mmap.sh#L19-L23)
+匿名映射的分配和回滚由内核实现。这轮我请 Codex 帮我梳理某一页分配失败后的清理边界。它建议分别追踪失败的这一页和此前已映射的页，再用原地址检查清理结果。我沿代码确认，`try_map_page` 在建表失败时归还这一页并清理空页表，`map_anonymous` 则撤销从起点到失败页之前的映射。QEMU 专项中，64 MiB 申请失败后，起始地址读不到字节，紧接着在同一地址申请 4 KiB 成功。 [单页失败处理](src/tg-rcore-tutorial-kernel-vm/space/mod.rs#L87-L106) · [已映射区间回滚](src/process.rs#L209-L217) · [回滚探针](mmap_probe.rs#L35-L39)
 
 ## 测试与结果
 
@@ -63,7 +61,7 @@ flowchart LR
 | 章内命令 | [trace 脚本](verify-trace.sh) 先执行 `bash test.sh base`，再用 `cargo run --features exercise` 运行权限探针并检查标记。[mmap 脚本](verify-mmap.sh) 依次运行 `bash test.sh exercise`、`bash test.sh base` 和加入回收探针后的 `bash test.sh exercise`。 |
 | 本次结论 | 44/44 条输出规则和 203/203 条补充断言通过。trace 脚本还确认原有追踪样例和权限探针的完成标记均出现。 |
 
-首次并行启动两个 CH4 容器时，trace 阶段的基础回归缺少 `Test sbrk almost OK!`，检查器报 5/6，脚本在该处停止。用相同镜像、源码和命令在新容器复跑后，该检查通过 6/6，随后权限探针也运行完成。上表采用下方命令串行复跑的完整数据。 [基础测试入口](verify-trace.sh#L15)
+并行首轮的 trace 基础回归为 5/6，缺少 `sbrk` 通过标记。上表取自后续使用相同镜像和源码的串行独立容器复跑。 [基础测试入口](verify-trace.sh#L15)
 
 若需准备镜像，从仓库根目录执行。
 
@@ -87,3 +85,9 @@ foreach ($phase in @('trace', 'mmap')) {
 
 - 我能跟着一次 `trace` 找到当前进程，从虚拟页号和页内偏移追到返回的指针。我也能根据页表权限预测一次读写应该返回字节值、`0` 还是 `-1`。 [`trace` 实现](src/main.rs#L574-L600)
 - 我能算出 `2 × 4096 + 1` 会覆盖三页，再用 `trace` 区分中间页已解除、相邻页仍保持原值、重新分配的页被清零三种情况。 [部分解除和重映射断言](mmap_probe.rs#L19-L33)
+
+## 教学对照实验附录
+
+下图展示配套教学方案如何把学生的预测转成可执行测例，再用运行证据比较学生实现与参考内核。 [CH4 AI 对照实验教学改进任务](ch4-AI对照实验教学改进任务.md)
+
+![教学对照实验流程，从学生预测到关闭提示后完成新题](assets/ch4-flow/implementation-flow.png)

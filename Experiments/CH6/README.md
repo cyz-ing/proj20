@@ -6,11 +6,11 @@
 
 我读这一章时先分清三样东西。文件名在目录项里，inode 记录文件元数据和数据块，文件描述符是进程文件表里的索引。弄清它们各自存在哪里，才能看懂为什么删掉名字以后，进程还能读原来的文件。 [课程练习规范](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch6/exercise.md)
 
-| 要解决的问题 | 代码与行为 |
-| --- | --- |
-| 怎样让两个名字访问同一份数据 | 根目录的两个目录项可以保存相同的 inode 编号。 `linkat` 添加目录项，`unlinkat` 清空目录项并留下可复用的位置。`fstat` 通过文件描述符返回 inode 编号、类型和当前链接数，设备号为 `0`。 [系统调用](src/main.rs#L627-L665) · [目录项与状态](src/tg-rcore-tutorial-easy-fs/vfs.rs#L170-L240) |
-| 怎样判断何时可以回收文件 | 句柄持有 `Arc<Inode>`，按 inode 编号查找的表保存 `Weak<Inode>`。目录项和强引用分别记录文件有几个名字、是否还有打开的句柄。 [打开 inode](src/tg-rcore-tutorial-easy-fs/vfs.rs#L69-L97) · [删除名字](src/tg-rcore-tutorial-easy-fs/vfs.rs#L192-L222) · [释放 inode](src/tg-rcore-tutorial-easy-fs/vfs.rs#L283-L315) |
-| 怎样在系统调用中处理跨页的用户地址 | 路径逐字节查页表并检查可读权限。`fstat` 把跨页输出分成两段，确认两页都可写后才复制。 [读取路径与写回 Stat](src/main.rs#L461-L506) |
+| 要解决的问题 | 操作系统概念与 Rust 实现 | 代码位置与行为 |
+| --- | --- | --- |
+| 怎样让两个名字访问同一份数据 | 目录项保存名字和 inode 编号，磁盘 inode 保存文件类型、大小和数据块索引。文件描述符是进程文件表的索引，通过 `Option` 查到打开的文件。 | [文件描述符](src/main.rs#L600-L625) · [系统调用](src/main.rs#L627-L665) · [目录项与状态](src/tg-rcore-tutorial-easy-fs/vfs.rs#L170-L240)。`linkat` 添加指向同一 inode 的目录项，`unlinkat` 清空目录项，`fstat` 通过文件描述符返回 inode 编号、类型和当前链接数，设备号为 `0`。 |
+| 怎样判断何时可以回收文件 | 打开的句柄以 `Arc<Inode>` 持有 inode。`open_inodes` 用 `Weak<Inode>` 按编号查找，避免索引表延长 inode 的生命周期。最后一个强引用释放时触发 `Inode::drop`。 | [打开 inode](src/tg-rcore-tutorial-easy-fs/vfs.rs#L69-L97) · [删除名字](src/tg-rcore-tutorial-easy-fs/vfs.rs#L192-L222) · [释放 inode](src/tg-rcore-tutorial-easy-fs/vfs.rs#L283-L315)。最后一个目录项删除后将仍打开的 inode 标记为待回收，`drop` 发现该标记时归还 inode 和存储块。 |
+| 怎样在系统调用中处理跨页的用户地址 | 路径逐字节查页表并检查可读权限。`write_stat` 用 `Option` 和 `?` 在地址溢出或权限检查失败时提前返回，检查完成后才复制。 | [读取路径与写回 Stat](src/main.rs#L461-L506)。跨页输出需两页均可写，第二页检查失败时第一页也保留原值。 |
 
 ## 实现过程
 
@@ -22,7 +22,7 @@
 
 ## AI 协作
 
-这轮我用 Codex 复核跨页写回的断言。对照 `write_stat` 和专项目标地址，它建议同时看返回值和首段的原值。我顺着代码核对了写入的顺序，再复跑 QEMU。`fstat` 在第二页解除映射后返回 `-1`，仍可写的第一页保留了事先写入的 `77`。 [写回顺序](src/main.rs#L488-L506) · [专项断言](link_probe.rs#L60-L68)
+跨页写回由内核的 `write_stat` 负责，两段地址都通过检查才开始复制。我请 Codex 帮我区分「正确返回错误」和「返回错误前已写入第一页」这两种行为。它建议同时检查返回值和第一页的原值。我跟到两次页表查询和第一次复制的位置，再对照 QEMU 专项结果确认，解除第二页映射后 `fstat` 返回 `-1`，第一页仍保留事先写入的 `77`。 [写回顺序](src/main.rs#L488-L506) · [专项断言](link_probe.rs#L60-L68)
 
 ## 测试与结果
 
@@ -51,7 +51,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | 别名横跨两个 4 KiB 页，`Stat` 从第一页末尾前 16 字节起写。随后解除第二页映射，首字节先置为 `77`。 | 两页可用时能打开别名并写回状态，两个描述符的 inode 编号相同，`nlink = 2`。解除第二页映射后返回 `-1`，首字节保持 `77`。 | 相关断言通过，两页可用时写回成功，解除第二页后返回 `-1` 且首字节仍为 `77`。 | [跨页路径和状态](link_probe.rs#L29-L48) · [跨页写回失败](link_probe.rs#L60-L68) |
 | 写入 `data` 后建立别名，保留打开的文件描述符，删除两个名字。 | 通过别名重新打开返回 `-1`，原描述符的 `fstat` 得到 `nlink = 0`，读回 `data`。 | 相关断言通过，原描述符读回 4 字节 `data`。 | [删除名字后的读取](link_probe.rs#L50-L58) |
-| 在内存块设备上写入 32 个数据块，经两个名字打开后依次删除目录项和释放句柄。 | 最后一个引用释放后可重新分配原 inode 编号、32 个数据块和 1 个间接索引块。重新打开文件系统后别名仍指向同一编号。 | 两个名字对应同一个 `Arc<Inode>`。回收后的 33 个块编号和预期一致，重新打开后测得 `nlink = 2`。 | [块编号与 inode](easy_fs_links.rs#L18-L65) · [重开文件系统](easy_fs_links.rs#L70-L77) |
+| 在内存块设备上写入 32 个数据块，删除旧文件的 `original` 和 `alias` 两个名字并释放句柄，再创建 `reused`、为它添加 `persistent` 链接并重开文件系统。 | `reused` 复用原 inode 编号并从空文件开始。分配器可重新分配原来的 32 个数据块和 1 个间接索引块。重开后，查询新链接 `persistent` 得到 `(id, false, 2)`。 | 相关断言全部通过。重新分配得到的 33 个块编号与原编号一致，`persistent` 指向复用原 inode 编号的文件，类型为普通文件，链接数为 `2`。 | [删除旧名字并释放句柄](easy_fs_links.rs#L44-L57) · [inode 和块复用](easy_fs_links.rs#L59-L68) · [重开后验证新链接](easy_fs_links.rs#L70-L77) |
 
 ### 运行与复跑
 
@@ -80,5 +80,5 @@ docker run --rm --mount "type=bind,source=$ch6,target=/experiment,readonly" proj
 
 ## 学习收获
 
-- 我能沿着 `linkat` 找到根目录里新增的目录项，并解释删去两个名字后，为什么 `nlink` 可以为零、已有的文件描述符仍能读。
+- 我能沿着 `linkat` 找到根目录里新增的目录项，并解释删去两个名字后，为什么 `nlink` 可以为零、已有的文件描述符仍能读。 [目录项与链接计数](src/tg-rcore-tutorial-easy-fs/vfs.rs#L170-L240) · [最后一个引用释放](src/tg-rcore-tutorial-easy-fs/vfs.rs#L298-L315)
 - 我能跟着跨页 `fstat` 测例找到两次页表检查的位置，并指出哪条断言验证失败前没有写入第一页。 [失败路径断言](link_probe.rs#L60-L64)

@@ -1,6 +1,6 @@
 # CH5 进程创建、匿名映射与 Stride 调度
 
-本实验在 `tg-rcore-tutorial-ch5` 的 `main.rs`、`process.rs` 和 `processor.rs` 中实现 `spawn`、`set_priority` 与 Stride 调度，并把 CH4 的匿名映射和页回收接入进程地址空间。2026 年 12 月 8 日在 Debian 12 容器内用 Rust 1.100.1 构建 RISC-V 64 内核，运行 QEMU 7.2.22。官方练习和基础回归分别通过 17/17、14/14 条规则，换入专项程序后再次通过 17/17 条练习规则和 1 组专项检查。
+本实验在 `tg-rcore-tutorial-ch5` 的 `main.rs`、`process.rs` 和 `processor.rs` 中实现 `spawn`、`set_priority` 与 Stride 调度，并把 CH4 的匿名映射和页回收接入进程地址空间。2026 年 12 月 8 日在 Debian 12 容器内用 Rust 1.100.1 构建 RISC-V 64 内核，运行 QEMU 7.2.22。官方练习和基础回归分别通过 17/17、14/14 条规则，换入专项程序后再次通过 17/17 条练习规则和 25/25 次专项断言。
 
 ## 实验目标与核心原理
 
@@ -20,7 +20,7 @@
 
 ## AI 协作
 
-这一轮我用 Codex 复核了 Stride 的验收数据。我给它看了 `fetch` 的步长计算和 QEMU 测试输出，它建议按优先级归一化运行计数，并单独核对 `ch5_stride` 的退出状态。我按测例的整数除法逐项核算，官方练习中优先级 5 到 10 的商在 134880 至 135160 之间，`ch5_stride` 退出码为 0。 [步长计算](src/processor.rs#L107-L119) · [退出状态检查](verify.sh#L13-L17)
+调度决策由内核的 `fetch` 完成。这轮我请 Codex 帮我选择能检验调度分配的指标，它建议按优先级归一化运行计数。我对照代码确认，每次选中进程都会给累计步数加上 `2^63 / priority`，所以优先级越高，累计步数上升越慢，在相同计时设置和循环负载下通常能运行更多次。我还核对了测例本身就输出 `count / prio`，因此用同一轮的整数商比较各进程，并通过退出码确认测例正常完成。 [步长计算](src/processor.rs#L107-L119) · [测例的负载与计数](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-user/src/bin/ch5_stride0.rs#L16-L47) · [退出状态检查](verify.sh#L13-L17)
 
 ## 测试与结果
 
@@ -30,7 +30,7 @@
 flowchart LR
     A["应用 CH5 与共享组件源码<br/>Cargo 构建并启动 QEMU"] --> B["官方练习<br/>17/17 条规则通过"]
     B --> C["基础回归<br/>14/14 条规则通过"]
-    C --> D["换入进程专项程序后复跑<br/>17/17 条规则通过<br/>1/1 组专项检查通过"]
+    C --> D["换入进程专项程序后复跑<br/>17/17 条规则通过<br/>25/25 次专项断言通过"]
 ```
 
 | 测试项目 | 测试范围 | 统计单位 | 执行 | 通过 | 失败 | 对应代码 |
@@ -38,13 +38,15 @@ flowchart LR
 | 官方练习 | CH5 的 `spawn`、`wait`、优先级，以及课程规定的前章匿名映射等回归 | 输出规则 | 17 | 17 | 0 | [进程系统调用](src/main.rs#L628-L702) · [优先级](src/main.rs#L727-L734) · [映射](src/process.rs#L261-L308) |
 | 基础回归 | 用户程序启动、让出、`sbrk`、进程退出与 `fork` | 输出规则 | 14 | 14 | 0 | [`fork`](src/main.rs#L581-L599) · [`sbrk`](src/main.rs#L704-L716) · [就绪调度](src/processor.rs#L100-L119) |
 | 换入专项程序后复跑练习 | 用专项程序替换 `ch5_setprio`，沿用官方练习的输出规则 | 输出规则 | 17 | 17 | 0 | [替换和复跑](verify.sh#L19-L25) |
-| 进程专项 | 优先级边界、跨页应用名与拒绝无效输入、重新映射清零、`fork` 后隔离 | 专项程序 | 1 | 1 | 0 | [专项程序](process_probe.rs#L20-L65) · [检测完成标记](verify.sh#L23-L25) |
+| 优先级设置与边界 | 设置 `10`、`isize::MAX`，拒绝 `-10`、`0`、`1`，最后恢复 `16` | Rust 断言执行次数 | 6 | 6 | 0 | [优先级断言](process_probe.rs#L20-L26) · [`set_priority`](src/main.rs#L727-L734) |
+| 跨页 `spawn` 与失败路径 | 跨页读取程序名、取得子进程退出状态，拒绝无效输入，检查重映射清零 | Rust 断言执行次数 | 12 | 12 | 0 | [跨页与重映射断言](process_probe.rs#L28-L48) · [程序名读取](src/main.rs#L664-L701) |
+| 父子地址空间隔离 | 子进程改写后解除映射，父进程确认退出状态、读回原值并解除自身映射 | Rust 断言执行次数 | 7 | 7 | 0 | [父子进程断言](process_probe.rs#L50-L62) · [逐页复制](src/process.rs#L108-L120) |
 
-官方练习和换入专项程序后的练习中，`ch5_stride` 均以 0 退出。官方练习一轮里，优先级 5、6、7、8、9、10 的「运行计数 ÷ 优先级」整数商依次为 134880、134933、134971、135000、135066、135160，归一化后的结果接近。 [Stride 测例](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-user/src/bin/ch5_stride0.rs#L21-L47)
+官方练习和换入专项程序后的练习中，`ch5_stride` 均以 0 退出。官方练习一轮里，优先级 5、6、7、8、9、10 的「运行计数 ÷ 优先级」整数商依次为 134880、134933、134971、135000、135066、135160。最大值与最小值相差 280，约为最小值的 0.21%。 [Stride 测例](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-user/src/bin/ch5_stride0.rs#L21-L47)
 
 ### 关键用例
 
-专项脚本在程序通过断言并打印完成标记后确认该组通过。 [专项程序](process_probe.rs#L20-L65) · [验证脚本](verify.sh#L19-L25)
+断言按实际执行次数统计。优先级循环检查三个非法值，`fork` 返回后的第一条断言由父、子进程各执行一次。父进程通过 `waitpid` 核对了子进程在通过自身断言后返回的状态 `7`，最后由脚本确认完成标记。 [专项程序](process_probe.rs#L20-L65) · [验证脚本](verify.sh#L19-L25)
 
 | 输入 | 预期结果 | 本次结果 | 验证位置 |
 | --- | --- | --- | --- |
@@ -59,7 +61,7 @@ flowchart LR
 | 基线 | `tg-rcore-tutorial` 提交 `d6330a6db1f81c8c1cfba5ec3db9923199398f24`。用本章 [src](src/) 中的内核文件与 `tg-rcore-tutorial-kernel-alloc`、`tg-rcore-tutorial-kernel-vm` 源码覆盖基线中的对应文件。 |
 | 执行目录 | 从仓库根目录启动容器，脚本进入容器的 `/baseline/tg-rcore-tutorial-ch5` |
 | 章内命令 | 依次运行 `bash test.sh exercise`、`bash test.sh base`，以及换入专项程序后的 `bash test.sh exercise` |
-| 本次结论 | 三轮共检查 48 条输出规则，通过 48 条。另有 1 组进程专项检查通过。 |
+| 本次结论 | 三轮共检查 48 条输出规则，通过 48 条。进程专项共执行 25 次断言，通过 25 次。 |
 
 首次准备镜像时，从仓库根目录执行以下命令。
 
