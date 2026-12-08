@@ -1,0 +1,322 @@
+运行 ch4 基础测试...
+[0;33m────────── cargo run 输出 ──────────[0m
+warning: `package.homepage` is redundant with `package.repository`
+  --> /baseline/Cargo.toml:11:12
+   |
+10 | repository = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |              -----------------------------------------------
+11 | homepage = "https://github.com/rcore-os/tg-rcore-tutorial"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `tg-rcore-tutorial` (manifest) generated 1 warning
+warning[E0133]: call to unsafe function `customizable_buddy::BuddyAllocator::<N, O, B>::transfer` is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:88:5
+   |
+88 |     heap_mut().transfer(ptr, region.len());
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:84:1
+   |
+84 | pub unsafe fn transfer(region: &'static mut [u8]) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+   = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning[E0133]: call to unsafe function `customizable_buddy::BuddyAllocator::<N, O, B>::deallocate_layout` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:136:9
+    |
+136 |         heap_mut().deallocate_layout(NonNull::new(ptr).unwrap(), layout)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-alloc/src/lib.rs:133:5
+    |
+133 |     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+For more information about this error, try `rustc --explain E0133`.
+warning: `tg-rcore-tutorial-kernel-alloc` (lib) generated 2 warnings (run `cargo fix --lib -p tg-rcore-tutorial-kernel-alloc` to apply 2 suggestions)
+warning[E0133]: call to unsafe function `foreign::PortalText::copy_to` is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/multislot_portal.rs:51:9
+   |
+51 |         PORTAL_TEXT.copy_to(transit + sizeof!(Self));
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/multislot_portal.rs:45:5
+   |
+45 |     pub unsafe fn init_transit(transit: usize, slots: usize) -> &'static mut Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+   = note: `#[warn(unsafe_op_in_unsafe_fn)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/multislot_portal.rs:54:24
+   |
+54 |         let ans = &mut *(transit as *mut Self);
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^ dereference of raw pointer
+   |
+   = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:89:14
+   |
+89 |         &mut *((self.transit_address() + self.cache_offset(key.index())) as *mut _)
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ dereference of raw pointer
+   |
+   = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+  --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:86:5
+   |
+86 |     unsafe fn transit_cache(&mut self, key: impl SlotKey) -> &mut PortalCache {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `foreign::ForeignPortal::transit_entry` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:125:21
+    |
+125 |         let entry = portal.transit_entry();
+    |                     ^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:113:5
+    |
+113 |     pub unsafe fn execute(&mut self, portal: &mut impl ForeignPortal, key: impl SlotKey) -> usize {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `foreign::ForeignPortal::transit_cache` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:126:21
+    |
+126 |         let cache = portal.transit_cache(key);
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `LocalContext::execute` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:138:23
+    |
+138 |         let sstatus = self.context.execute();
+    |                       ^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: call to unsafe function `core::ptr::mut_ptr::<impl *mut T>::copy_from_nonoverlapping` is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:231:9
+    |
+231 |         (address as *mut u16).copy_from_nonoverlapping(self.0.as_ptr(), self.0.len());
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+    |
+    = note: consult the function's documentation for information on how to avoid undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/foreign/mod.rs:229:5
+    |
+229 |     pub unsafe fn copy_to(&self, address: usize) {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: use of inline assembly is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/lib.rs:157:13
+    |
+157 | /             core::arch::asm!(
+158 | |                 "   csrrw {old_ss}, sscratch, {ctx}
+159 | |                     csrw  sepc    , {sepc}
+160 | |                     csrw  sstatus , {sstatus}
+...   |
+174 | |                 execute_naked = sym execute_naked,
+175 | |             );
+    | |_____________^ use of inline assembly
+    |
+    = note: inline assembly is entirely unchecked and can cause undefined behavior
+note: an unsafe function restricts its caller, but its body is safe by default
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/lib.rs:146:5
+    |
+146 |     pub unsafe fn execute(&mut self) -> usize {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning[E0133]: dereference of raw pointer is unsafe and requires unsafe block
+   --> /baseline/tg-rcore-tutorial-kernel-context/src/lib.rs:178:13
+    |
+178 |             (*ctx_ptr).sepc = sepc;
+    |             ^^^^^^^^^^ dereference of raw pointer
+    |
+    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html>
+
+warning: `tg-rcore-tutorial-kernel-context` (lib) generated 9 warnings (run `cargo fix --lib -p tg-rcore-tutorial-kernel-context` to apply 5 suggestions)
+   Compiling tg-rcore-tutorial-ch4 v0.4.11 (/baseline/tg-rcore-tutorial-ch4)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.40s
+     Running `qemu-system-riscv64 -machine virt -nographic -bios none -kernel target/riscv64gc-unknown-none-elf/debug/tg-rcore-tutorial-ch4`
+
+   ______                       __
+  / ____/___  ____  _________  / /__
+ / /   / __ \/ __ \/ ___/ __ \/ / _ \
+/ /___/ /_/ / / / (__  ) /_/ / /  __/
+\____/\____/_/ /_/____/\____/_/\___/
+====================================
+[90m[TRACE] LOG TEST >> Hello, world![0m
+[32m[DEBUG] LOG TEST >> Hello, world![0m
+[34m[ INFO] LOG TEST >> Hello, world![0m
+[93m[ WARN] LOG TEST >> Hello, world![0m
+[31m[ERROR] LOG TEST >> Hello, world![0m
+
+[34m[ INFO] .text ----> 0x80200000..0x8021b000[0m
+[34m[ INFO] .rodata --> 0x8021b000..0x80225000[0m
+[34m[ INFO] .data ----> 0x80225000..0x814842a0[0m
+[34m[ INFO] .boot ----> 0x81485000..0x8148b000[0m
+[34m[ INFO] (heap) ---> 0x8148b000..0x81a00000[0m
+
+[34m[ INFO] detect app[0]: 0x80225088..0x8038cac8[0m
+[34m[ INFO] process entry = 0x141b4, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[1]: 0x8038cac8..0x804f5490[0m
+[34m[ INFO] process entry = 0x14396, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[2]: 0x804f5490..0x80660370[0m
+[34m[ INFO] process entry = 0x14632, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[3]: 0x80660370..0x807c7e90[0m
+[34m[ INFO] process entry = 0x14224, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[4]: 0x807c7e90..0x8092f9a0[0m
+[34m[ INFO] process entry = 0x1421c, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[5]: 0x8092f9a0..0x80a98b40[0m
+[34m[ INFO] process entry = 0x1430e, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[6]: 0x80a98b40..0x80c01ce0[0m
+[34m[ INFO] process entry = 0x1430e, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[7]: 0x80c01ce0..0x80d6ae88[0m
+[34m[ INFO] process entry = 0x14316, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[8]: 0x80d6ae88..0x80ed70c8[0m
+[34m[ INFO] process entry = 0x14782, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[9]: 0x80ed70c8..0x81043310[0m
+[34m[ INFO] process entry = 0x1478a, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[10]: 0x81043310..0x811af550[0m
+[34m[ INFO] process entry = 0x14782, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[11]: 0x811af550..0x81318788[0m
+[34m[ INFO] process entry = 0x1433c, heap_bottom = 0x1f000[0m
+[34m[ INFO] detect app[12]: 0x81318788..0x81483fe0[0m
+[34m[ INFO] process entry = 0x14860, heap_bottom = 0x1f000[0m
+Hello, world from user mode program!
+Into Test store_fault, we will insert an invalid store operation...
+Kernel should kill this application!
+[31m[ERROR] unsupported trap: Exception(StorePageFault), stval = 0x0, sepc = 0x14084[0m
+3^10000=5079(MOD 10007)
+3^20000=8202(MOD 10007)
+3^30000=8824(MOD 10007)
+3^40000=5750(MOD 10007)
+3^50000=3824(MOD 10007)
+3^60000=8516(MOD 10007)
+3^70000=2510(MOD 10007)
+3^80000=9379(MOD 10007)
+3^90000=2621(MOD 10007)
+3^100000=2749(MOD 10007)
+Test power OK!
+Try to execute privileged instruction in U Mode
+Kernel should kill this application!
+[31m[ERROR] unsupported trap: Exception(IllegalInstruction), stval = 0x0, sepc = 0x13f4e[0m
+Try to access privileged CSR in U Mode
+Kernel should kill this application!
+[31m[ERROR] unsupported trap: Exception(IllegalInstruction), stval = 0x0, sepc = 0x13f7a[0m
+AAAAAAAAAA [1/5]
+AAAAAAAAAA [2/5]
+AAAAAAAAAA [3/5]
+AAAAAAAAAA [4/5]
+AAAAAAAAAA [5/5]
+Test write A OK!
+BBBBBBBBBB [1/2]
+BBBBBBBBBB [2/2]
+Test write B OK!
+CCCCCCCCCC [1/3]
+CCCCCCCCCC [2/3]
+CCCCCCCCCC [3/3]
+Test write C OK!
+power_3 [10000/200000]
+power_3 [20000/200000]
+power_3 [30000/200000]
+power_3 [40000/200000]
+power_3 [50000/200000]
+power_3 [60000/200000]
+power_3 [70000/200000]
+power_3 [80000/200000]
+power_3 [90000/200000]
+power_3 [100000/200000]
+power_3 [110000/200000]
+power_3 [120000/200000]
+power_3 [130000/200000]
+power_3 [140000/200000]
+power_3 [150000/200000]
+power_3 [160000/200000]
+power_3 [170000/200000]
+power_3 [180000/200000]
+power_3 [190000/200000]
+power_3 [200000/200000]
+3^200000 = 871008973(MOD 998244353)
+Test power_3 OK!
+power_5 [10000/140000]
+power_5 [20000/140000]
+power_5 [30000/140000]
+power_5 [40000/140000]
+power_5 [50000/140000]
+power_5 [60000/140000]
+power_5 [70000/140000]
+power_5 [80000/140000]
+power_5 [90000/140000]
+power_5 [100000/140000]
+power_5 [110000/140000]
+power_5 [120000/140000]
+power_5 [130000/140000]
+power_5 [140000/140000]
+5^140000 = 386471875(MOD 998244353)
+Test power_5 OK!
+power_7 [10000/160000]
+power_7 [20000/160000]
+power_7 [30000/160000]
+power_7 [40000/160000]
+power_7 [50000/160000]
+power_7 [60000/160000]
+power_7 [70000/160000]
+power_7 [80000/160000]
+power_7 [90000/160000]
+power_7 [100000/160000]
+power_7 [110000/160000]
+power_7 [120000/160000]
+power_7 [130000/160000]
+power_7 [140000/160000]
+power_7 [150000/160000]
+power_7 [160000/160000]
+7^160000 = 667897727(MOD 998244353)
+Test power_7 OK!
+Test sleep OK!
+Test sbrk start.
+origin break point = 1f000
+one page allocated,  break point = 20000
+try write to allocated page
+write ok
+10 page allocated,  break point = 2a000
+11 page DEALLOCATED,  break point = 1f000
+try DEALLOCATED more one page, should be failed.
+Test sbrk almost OK!
+now write to deallocated page, should cause page fault.
+[31m[ERROR] unsupported trap: Exception(StorePageFault), stval = 0x1f000, sepc = 0x145d2[0m
+========== Testing ch4 base ==========
+Expected patterns: 4, Not expected: 2
+
+[PASS] found <Test write A OK!>
+[PASS] found <Test write B OK!>
+[PASS] found <Test write C OK!>
+[PASS] found <Test sbrk almost OK!>
+[PASS] not found <FAIL: T.T>
+[PASS] not found <Test sbrk failed!>
+
+Test PASSED: 6/6
+
+[0;33m────────── 测试结果 ──────────[0m
+[0;32m✓ ch4 基础测试通过[0m
