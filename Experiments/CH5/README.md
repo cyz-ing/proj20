@@ -6,15 +6,15 @@
 - Stride 调度每次选择累计 stride 最小的就绪进程，同值时按入队顺序。初始 stride 为 0，优先级为 16。每次调度增加 `2^63 / priority`，以 `u128` 累计。设置优先级时，低于 2 的值返回 `-1`。
 - `mmap/munmap` 使用 CH4 的页级映射、失败回滚和回收机制。CH5 的 ELF、栈和堆也使用独立物理页。批量创建曾耗尽内核堆，补齐退出、`exec` 替换和构建失败时的回收后，原有批量 `spawn` 与 `fork` 回归通过。
 
-实验基线为 `tg-rcore-tutorial` 的 `d6330a6db1f81c8c1cfba5ec3db9923199398f24`，沿用 CH4-B 的虚存实现。按课程要求，CH5 的前章回归排除 CH3、CH4 的 `trace` 系统调用用例。 [CH5 练习说明](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch5/exercise.md)
+实验基线为 `tg-rcore-tutorial` 的 `d6330a6db1f81c8c1cfba5ec3db9923199398f24`，沿用 CH4 的虚存实现。按课程要求，CH5 的前章回归排除 CH3、CH4 的 `trace` 系统调用用例。
 
 ## 源码副本
 
-[src](src/) 保存了当前项目版本的相关 crate 源码，目录按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
+[src](src/) 保存了当前项目版本的相关源码。本章主源码直接位于 `src/`，共享组件按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
 
-- [spawn 与优先级系统调用](src/tg-rcore-tutorial-ch5/src/main.rs)
-- [进程与地址空间](src/tg-rcore-tutorial-ch5/src/process.rs)
-- [Stride 调度](src/tg-rcore-tutorial-ch5/src/processor.rs)
+- [spawn 与优先级系统调用](src/main.rs)
+- [进程与地址空间](src/process.rs)
+- [Stride 调度](src/processor.rs)
 
 ## 复跑
 
@@ -23,9 +23,8 @@
 ```powershell
 docker build -t proj20-riscv64:latest Environment-deployment/RISC-V64
 docker build --build-arg RISCV_IMAGE=proj20-riscv64:latest -t proj20-ch5-verification:local Environment-deployment/Verification
-$baseline = (Resolve-Path 'Reference-materials/01-参考基线/tg-rcore-tutorial').Path
 $results = (Resolve-Path 'Experiments/CH5').Path
-docker run --rm --mount "type=bind,source=$baseline,target=/changes,readonly" --mount "type=bind,source=$results,target=/results" proj20-ch5-verification:local bash /results/verify.sh
+docker run --rm --mount "type=bind,source=$results,target=/results" proj20-ch5-verification:local bash /results/verify.sh
 ```
 
 ## 验收

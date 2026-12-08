@@ -1,0 +1,2 @@
+verify-trace.sh text eol=lf
+verify-mmap.sh text eol=lf

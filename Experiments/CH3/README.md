@@ -8,13 +8,11 @@
 
 `sys_trace` 由当前任务的控制块直接处理。单字节读写限于本任务的应用加载区或用户栈，写入值取低 8 位。非法请求和越界地址返回 `-1`，查询未调用过的编号返回 `0`。
 
-- [练习说明](../../Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch3/exercise.md)
-- [任务控制块与实现](src/tg-rcore-tutorial-ch3/src/task.rs)
-- [环境与复跑说明](../../Environment-deployment/Verification/README.md)
+- [任务控制块与实现](src/task.rs)
 
 ## 源码副本
 
-[src](src/) 保存了当前项目版本的相关 crate 源码，目录按 crate 名称保留。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
+[src](src/) 保存了当前项目版本的相关源码，CH3 的源码文件直接位于该目录。此处是源码快照，构建配置和其余依赖由复跑时的固定基线提供。运行本目录的 verify.sh 时，章节测试使用本目录的源码副本。
 
 ## 复跑
 
@@ -23,9 +21,8 @@
 ```powershell
 docker build -t proj20-riscv64:latest Environment-deployment/RISC-V64
 docker build --build-arg RISCV_IMAGE=proj20-riscv64:latest -t proj20-ch3-verification:local Environment-deployment/Verification
-$chapter = (Resolve-Path 'Reference-materials/01-参考基线/tg-rcore-tutorial/tg-rcore-tutorial-ch3').Path
 $results = (Resolve-Path 'Experiments/CH3').Path
-docker run --rm --mount "type=bind,source=$chapter,target=/changes,readonly" --mount "type=bind,source=$results,target=/results" proj20-ch3-verification:local bash /results/verify.sh
+docker run --rm --mount "type=bind,source=$results,target=/results" proj20-ch3-verification:local bash /results/verify.sh
 ```
 
 ## 验收结果
