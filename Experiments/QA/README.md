@@ -34,7 +34,7 @@ CH3、CH4、CH5、CH6、CH8 的裸机内核入口由上表中的 QEMU 测试覆�
 | CH5 初次开发时，批量 `ch5_spawn0` 执行期间耗尽内核堆 | 原 `Sv39Manager::allocate` 的分配断言。正常退出后，旧流程未归还进程的 ELF、栈和页表。现由 `ProcManager::delete` 调用 `Process::release`，带动 `release_space` 回收。 | `Test spawn0 OK!`、`ch5 Usertests passed!` 均出现。 [日志](ch5-exercise.log) |
 | CH4 分配不足和部分映射回滚 | `Process::map_anonymous` → `AddressSpace::try_map_page` → `unmap_and_reclaim` | 64 MiB 请求触发预期失败，原地址可再次映射。重复申请与释放检查通过。 [日志](allocator.log) |
 | `ch4_mmap1`、`ch4_mmap2` 的页故障 | `mmap` 权限安装后，用户态分别写入只读页、读取 RISC-V 保留的只写页，触发 `StorePageFault` 和 `LoadPageFault`。 | 两个故障均为测例预期，检查器未发现失败标记。 [日志](ch4-exercise.log) |
-| CH3 最初的补充测试没有重建临时用户程序 | 验证脚本的用户程序构建缓存。现为补充测试指定独立的 `TG_USER_DIR`。 | 原补充验收保存了两条通过标记，本轮官方 CH3 练习再次通过。 [补充日志](../CH3/edge.log) · [本轮日志](ch3-exercise.log) |
+| CH3 最初的补充测试没有重建临时用户程序 | 验证脚本的用户程序构建缓存。现为补充测试指定独立的 `TG_USER_DIR`。 | CH3 专项复跑通过两组补充断言，本轮 QA 的官方练习也通过。 [CH3 关键用例](../CH3/README.md#关键用例) · [本轮日志](ch3-exercise.log) |
 
 本轮无未通过的用例。
 
